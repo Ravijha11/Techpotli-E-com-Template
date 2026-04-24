@@ -65,9 +65,6 @@ export default function Header({ settings, categories, query }: Props) {
             Home
           </Link>
           <CategoriesMenu categories={categories} />
-          <Link href="/account" className="text-white/90 hover:text-white">
-            Account
-          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

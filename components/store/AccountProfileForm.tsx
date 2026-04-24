@@ -25,6 +25,14 @@ export default function AccountProfileForm({
   const [loading, setLoading] = React.useState(false);
   const [msg, setMsg] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    // When the server refreshes (router.refresh), the props can change but this
+    // component stays mounted. Sync state so the UI reflects saved metadata.
+    setFullName(initialFullName);
+    setPhone(initialPhone);
+    setAddress(initialAddress);
+  }, [initialFullName, initialPhone, initialAddress]);
+
   async function onSave(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
@@ -39,6 +47,21 @@ export default function AccountProfileForm({
         },
       });
       if (error) throw error;
+
+      // Supabase stores user metadata in the JWT claims. Refreshing the session
+      // ensures server-rendered pages see the updated `user_metadata` immediately.
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) throw refreshError;
+
+      // Also read back what the server will read (auth.user_metadata) so the
+      // user immediately sees the persisted values.
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      const meta = (userData.user?.user_metadata ?? {}) as Record<string, unknown>;
+      setFullName(typeof meta.full_name === "string" ? meta.full_name : "");
+      setPhone(typeof meta.phone === "string" ? meta.phone : "");
+      setAddress(typeof meta.address === "string" ? meta.address : "");
+
       setMsg("Saved");
       router.refresh();
     } catch (e) {
