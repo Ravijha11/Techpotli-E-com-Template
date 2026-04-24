@@ -12,6 +12,7 @@ import CartButton from "./CartButton";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import HeaderAuth from "@/components/store/HeaderAuth";
+import CategoriesMenu from "@/components/store/CategoriesMenu";
 
 type Props = { settings: SiteSettings; categories: Category[]; query?: string };
 
@@ -20,7 +21,6 @@ type Props = { settings: SiteSettings; categories: Category[]; query?: string };
  * Server component header (client cart button is a small island).
  */
 export default function Header({ settings, categories, query }: Props) {
-  const firstCategory = categories[0];
   return (
     <header className="sticky top-0 z-40 border-b bg-[var(--brand-primary)] text-white">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-2 sm:px-6 lg:px-8">
@@ -64,12 +64,7 @@ export default function Header({ settings, categories, query }: Props) {
           <Link href="/" className="text-white/90 hover:text-white">
             Home
           </Link>
-          <Link
-            href={firstCategory ? `/category/${firstCategory.slug}` : "/"}
-            className="text-white/90 hover:text-white"
-          >
-            Categories
-          </Link>
+          <CategoriesMenu categories={categories} />
           <Link href="/account" className="text-white/90 hover:text-white">
             Account
           </Link>
