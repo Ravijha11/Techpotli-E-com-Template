@@ -23,7 +23,7 @@ type Props = { settings: SiteSettings; categories: Category[]; query?: string };
 export default function Header({ settings, categories, query }: Props) {
   return (
     <header className="sticky top-0 z-40 border-b bg-[var(--brand-primary)] text-white">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-2 sm:px-6 lg:px-8">
+      <div className="container-pad flex h-14 items-center gap-3 sm:h-16">
         <Link href="/" className="flex flex-shrink-0 items-center gap-3">
           {settings.logo_url ? (
             <div className="relative h-10 w-36">

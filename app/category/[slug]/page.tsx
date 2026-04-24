@@ -59,7 +59,7 @@ export default async function CategoryPage({
   return (
     <>
       <Header settings={safeSettings} categories={categories} />
-      <main className="mx-auto max-w-6xl px-5 py-8">
+      <main className="container-pad section-pad">
         <div className="mb-6 space-y-1">
           <h1 className="text-[var(--text-heading)] font-semibold">{category.name}</h1>
           <p className="text-sm text-muted-foreground">

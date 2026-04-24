@@ -35,7 +35,7 @@ export default function ProductCard({
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group relative block overflow-hidden rounded-md border bg-card transition-shadow duration-200 hover:shadow-soft"
+      className="group relative block overflow-hidden rounded-sm border bg-card transition-shadow duration-200 hover:shadow-sm"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-muted">
         {discounted && (
