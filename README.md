@@ -41,3 +41,4 @@ Start here:
   - `app/globals.css` brand tokens (`--brand-primary`, `--brand-accent`, etc.)
   - Supabase tables: `site_settings`, `brand_settings`, `banners`, `categories`, `products`
 
+# Ecom-template
