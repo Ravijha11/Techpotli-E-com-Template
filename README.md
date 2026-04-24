@@ -42,3 +42,4 @@ Start here:
   - Supabase tables: `site_settings`, `brand_settings`, `banners`, `categories`, `products`
 
 # Ecom-template
+# Ecom-template
