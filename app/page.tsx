@@ -23,6 +23,8 @@ import {
   getSiteSettings,
 } from "@/utils/store/queries";
 
+export const dynamic = "force-dynamic";
+
 // ✅ PERF: Uses Promise.all for parallel fetching
 export async function generateMetadata() {
   return await getSiteMetadata();

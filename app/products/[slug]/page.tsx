@@ -24,6 +24,8 @@ import {
 import ProductCard from "@/components/store/ProductCard";
 import { getDiscountPercent, getSavingsAmount, hasDiscount } from "@/utils/store/formatPrice";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   const slugs = await getAllProductSlugs();
   const params = slugs.map((s) => ({ slug: s.slug }));

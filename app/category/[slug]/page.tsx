@@ -12,6 +12,8 @@ import CategoryProductsGrid from "@/components/store/CategoryProductsGrid";
 import { getSiteMetadata } from "@/utils/store/seo";
 import { getCategories, getProductsByCategoryAll, getSiteSettings } from "@/utils/store/queries";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   const categories = await getCategories();
   const params = categories.map((c) => ({ slug: c.slug }));
