@@ -8,6 +8,7 @@
 // ============================================
 
 import * as React from "react";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,6 +91,19 @@ export default function CategoriesAdmin({ initial }: Props) {
           <div className="md:col-span-3">
             <StorageUploader label="Category image (optional)" folder="categories" value={imageUrl} onChange={setImageUrl} />
           </div>
+          {imageUrl && (
+            <div className="md:col-span-3">
+              <div className="flex items-center gap-3 rounded-xl border bg-background p-3">
+                <div className="relative h-14 w-14 overflow-hidden rounded-md bg-muted">
+                  <Image src={imageUrl} alt="Category preview" fill sizes="56px" className="object-cover" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Preview</div>
+                  <div className="truncate text-xs text-muted-foreground">{imageUrl}</div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="mt-4 flex items-center gap-3">
@@ -104,12 +118,28 @@ export default function CategoriesAdmin({ initial }: Props) {
         <div className="text-sm font-semibold">Existing categories</div>
         <div className="mt-4 space-y-3">
           {rows.map((c) => (
-            <div key={c.id} className="flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
+            <div key={c.id} className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-muted">
+                  {c.image_url ? (
+                    <Image src={c.image_url} alt={c.name} fill sizes="40px" className="object-cover" />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center text-lg">
+                      {c.icon_emoji ?? "🛍️"}
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0">
                 <div className="font-medium">
                   {c.icon_emoji ? `${c.icon_emoji} ` : ""}{c.name}
                 </div>
                 <div className="text-xs text-muted-foreground">{c.slug}</div>
+                {c.image_url && (
+                  <div className="truncate text-xs text-muted-foreground">
+                    {c.image_url}
+                  </div>
+                )}
+              </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
