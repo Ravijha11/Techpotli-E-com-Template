@@ -76,12 +76,6 @@ export default function CheckoutPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  React.useEffect(() => {
-    if (cart.items.length === 0) {
-      router.replace("/");
-    }
-  }, [cart.items.length, router]);
-
   async function startPayment() {
     setMessage(null);
     setLoading(true);
@@ -152,6 +146,8 @@ export default function CheckoutPage() {
     }
   }
 
+  const isCartEmpty = cart.items.length === 0;
+
   return (
     <main className="container-pad section-pad max-w-xl">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
@@ -160,6 +156,20 @@ export default function CheckoutPage() {
       <p className="mt-1 text-sm text-muted-foreground">
         Pay securely with Razorpay. Your cart total is <span className="font-semibold text-foreground">{total}</span>.
       </p>
+
+      {isCartEmpty && (
+        <div className="mt-4 rounded-xl border bg-card p-4 text-sm">
+          <div className="font-semibold">Your cart is empty</div>
+          <div className="mt-1 text-muted-foreground">
+            Add at least one product to continue to payment.
+          </div>
+          <div className="mt-3">
+            <Button asChild>
+              <Link href="/">Continue shopping</Link>
+            </Button>
+          </div>
+        </div>
+      )}
 
       {!hasSession && (
         <div className="mt-4 rounded-xl border bg-card p-4 text-sm">
@@ -218,7 +228,7 @@ export default function CheckoutPage() {
         <Button
           type="button"
           className="w-full"
-          disabled={loading || cart.items.length === 0}
+          disabled={loading || isCartEmpty}
           onClick={startPayment}
         >
           {loading ? "Starting payment..." : `Pay ${total}`}
