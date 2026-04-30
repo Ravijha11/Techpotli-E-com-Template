@@ -20,6 +20,13 @@ type Props = { initial: SiteSettings | null; brandInitial: BrandSettings | null 
 export default function SiteSettingsForm({ initial, brandInitial }: Props) {
   const [siteName, setSiteName] = React.useState(initial?.site_name ?? "");
   const [logoUrl, setLogoUrl] = React.useState<string | null>(initial?.logo_url ?? null);
+  const [footerCopyrightName, setFooterCopyrightName] = React.useState(() => {
+    const raw = (initial?.footer_copyright ?? "").trim();
+    if (!raw) return "";
+    // Accept both "© Brand" and "©Brand" from older saves.
+    const withoutSymbol = raw.startsWith("©") ? raw.slice(1) : raw;
+    return withoutSymbol.trim();
+  });
   const [metaTitle, setMetaTitle] = React.useState(initial?.meta_title ?? "");
   const [metaDesc, setMetaDesc] = React.useState(initial?.meta_desc ?? "");
   const [ogImage, setOgImage] = React.useState<string | null>(initial?.og_image ?? null);
@@ -34,6 +41,20 @@ export default function SiteSettingsForm({ initial, brandInitial }: Props) {
   const [saving, setSaving] = React.useState(false);
   const [msg, setMsg] = React.useState<string | null>(null);
 
+  function getErrorMessage(e: unknown): string {
+    if (e instanceof Error) return e.message;
+    if (typeof e === "string") return e;
+    if (e && typeof e === "object" && "message" in e) {
+      const m = (e as { message?: unknown }).message;
+      if (typeof m === "string") return m;
+    }
+    try {
+      return JSON.stringify(e);
+    } catch {
+      return "Save failed";
+    }
+  }
+
   async function save() {
     setSaving(true);
     setMsg(null);
@@ -42,20 +63,22 @@ export default function SiteSettingsForm({ initial, brandInitial }: Props) {
       const payload = {
         site_name: siteName,
         logo_url: logoUrl,
+        footer_copyright: footerCopyrightName.trim()
+          ? `© ${footerCopyrightName.trim()}`
+          : null,
         meta_title: metaTitle,
         meta_desc: metaDesc,
         og_image: ogImage,
         ga_id: gaId || null,
         whatsapp,
+        // site_settings is a singleton; this guarantees "update-or-create" behavior.
+        singleton_guard: true,
       };
 
-      if (initial?.id) {
-        const { error } = await supabase.from("site_settings").update(payload).eq("id", initial.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("site_settings").insert(payload);
-        if (error) throw error;
-      }
+      const { error: settingsErr } = await supabase
+        .from("site_settings")
+        .upsert(payload, { onConflict: "singleton_guard" });
+      if (settingsErr) throw settingsErr;
 
       const brandPayload = {
         tagline: tagline.trim() ? tagline.trim() : null,
@@ -77,7 +100,7 @@ export default function SiteSettingsForm({ initial, brandInitial }: Props) {
 
       setMsg("Saved!");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Save failed");
+      setMsg(getErrorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -94,6 +117,27 @@ export default function SiteSettingsForm({ initial, brandInitial }: Props) {
         <div className="space-y-2">
           <Label>WhatsApp (91XXXXXXXXXX)</Label>
           <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <Label>Footer copyright (optional)</Label>
+          <div className="flex items-center overflow-hidden rounded-sm border bg-background shadow-sm">
+            <div className="flex h-10 items-center border-r bg-muted px-3 text-sm text-muted-foreground">
+              ©
+            </div>
+            <Input
+              className="h-10 rounded-none border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+              value={footerCopyrightName}
+              onChange={(e) => setFooterCopyrightName(e.target.value)}
+              placeholder={siteName || "Fashion Website"}
+            />
+          </div>
+          <div className="text-xs text-muted-foreground">
+            Preview:{" "}
+            <span className="font-medium text-foreground">
+              © {footerCopyrightName.trim() || siteName || "Fashion Website"}
+            </span>
+          </div>
         </div>
 
         <div className="space-y-2 md:col-span-2">

@@ -29,6 +29,7 @@ create table if not exists public.site_settings (
   -- Brand
   site_name text not null default 'My Store',
   logo_url text,
+  footer_copyright text,
   -- SEO
   meta_title text not null default 'My Store - Shop Online',
   meta_desc text not null default 'Shop the best products online',

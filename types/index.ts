@@ -18,6 +18,7 @@ export type SiteSettings = {
   id: string;
   site_name: string;
   logo_url: string | null;
+  footer_copyright?: string | null;
   meta_title: string;
   meta_desc: string;
   og_image: string | null;
