@@ -13,11 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import StorageUploader from "@/components/admin/StorageUploader";
-import type { SiteSettings } from "@/types";
+import type { BrandSettings, SiteSettings } from "@/types";
 
-type Props = { initial: SiteSettings | null };
+type Props = { initial: SiteSettings | null; brandInitial: BrandSettings | null };
 
-export default function SiteSettingsForm({ initial }: Props) {
+export default function SiteSettingsForm({ initial, brandInitial }: Props) {
   const [siteName, setSiteName] = React.useState(initial?.site_name ?? "");
   const [logoUrl, setLogoUrl] = React.useState<string | null>(initial?.logo_url ?? null);
   const [metaTitle, setMetaTitle] = React.useState(initial?.meta_title ?? "");
@@ -25,6 +25,11 @@ export default function SiteSettingsForm({ initial }: Props) {
   const [ogImage, setOgImage] = React.useState<string | null>(initial?.og_image ?? null);
   const [gaId, setGaId] = React.useState<string>(initial?.ga_id ?? "");
   const [whatsapp, setWhatsapp] = React.useState(initial?.whatsapp ?? "");
+
+  const [tagline, setTagline] = React.useState(brandInitial?.tagline ?? "");
+  const [instagram, setInstagram] = React.useState(brandInitial?.instagram ?? "");
+  const [youtube, setYoutube] = React.useState(brandInitial?.youtube ?? "");
+  const [facebook, setFacebook] = React.useState(brandInitial?.facebook ?? "");
 
   const [saving, setSaving] = React.useState(false);
   const [msg, setMsg] = React.useState<string | null>(null);
@@ -49,6 +54,24 @@ export default function SiteSettingsForm({ initial }: Props) {
         if (error) throw error;
       } else {
         const { error } = await supabase.from("site_settings").insert(payload);
+        if (error) throw error;
+      }
+
+      const brandPayload = {
+        tagline: tagline.trim() ? tagline.trim() : null,
+        instagram: instagram.trim() ? instagram.trim() : null,
+        youtube: youtube.trim() ? youtube.trim() : null,
+        facebook: facebook.trim() ? facebook.trim() : null,
+      };
+
+      if (brandInitial?.id) {
+        const { error } = await supabase
+          .from("brand_settings")
+          .update(brandPayload)
+          .eq("id", brandInitial.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("brand_settings").insert(brandPayload);
         if (error) throw error;
       }
 
@@ -91,6 +114,28 @@ export default function SiteSettingsForm({ initial }: Props) {
 
       <StorageUploader label="Logo upload" folder="logos" value={logoUrl} onChange={setLogoUrl} />
       <StorageUploader label="OpenGraph image upload" folder="og" value={ogImage} onChange={setOgImage} />
+
+      <div className="rounded-2xl border bg-card p-4">
+        <div className="text-sm font-semibold">Footer social links</div>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="space-y-2 md:col-span-2">
+            <Label>Tagline (optional)</Label>
+            <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Your daily dose of ethnic style" />
+          </div>
+          <div className="space-y-2">
+            <Label>Instagram URL</Label>
+            <Input value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="https://instagram.com/..." />
+          </div>
+          <div className="space-y-2">
+            <Label>YouTube URL</Label>
+            <Input value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtube.com/..." />
+          </div>
+          <div className="space-y-2">
+            <Label>Facebook URL</Label>
+            <Input value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="https://facebook.com/..." />
+          </div>
+        </div>
+      </div>
 
       <div className="flex items-center gap-3">
         <Button type="button" onClick={save} disabled={saving}>
