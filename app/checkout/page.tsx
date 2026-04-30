@@ -18,6 +18,7 @@ import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/utils/store/formatPrice";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { buildCartOrderMessage, buildWhatsAppUrl } from "@/utils/store/whatsapp";
 
 declare global {
   interface Window {
@@ -51,12 +52,15 @@ type CreateOrderResponse = {
   currency: string;
   orderId: string;
   error?: string;
+  code?: string;
 };
 
 export default function CheckoutPage() {
   const cart = useCart();
   const router = useRouter();
   const [hasSession, setHasSession] = React.useState(false);
+  const [storePhone, setStorePhone] = React.useState<string | null>(null);
+  const [razorpayAvailable, setRazorpayAvailable] = React.useState(true);
 
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -76,6 +80,21 @@ export default function CheckoutPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  React.useEffect(() => {
+    // Needed for WhatsApp fallback when Razorpay isn't configured.
+    const supabase = createClient();
+    supabase
+      .from("site_settings")
+      .select("whatsapp")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        const w = typeof data?.whatsapp === "string" ? data.whatsapp : null;
+        setStorePhone(w);
+      })
+      .catch(() => setStorePhone(null));
+  }, []);
+
   async function startPayment() {
     setMessage(null);
     setLoading(true);
@@ -90,6 +109,9 @@ export default function CheckoutPage() {
       });
       const data = (await res.json()) as CreateOrderResponse;
       if (!res.ok || !data.razorpayOrderId) {
+        if (data?.code === "RAZORPAY_NOT_CONFIGURED") {
+          setRazorpayAvailable(false);
+        }
         throw new Error(data.error || "Failed to create order");
       }
 
@@ -147,6 +169,8 @@ export default function CheckoutPage() {
   }
 
   const isCartEmpty = cart.items.length === 0;
+  const waMessage = buildCartOrderMessage(cart.items, total);
+  const waHref = storePhone ? buildWhatsAppUrl(storePhone, waMessage) : null;
 
   return (
     <main className="container-pad section-pad max-w-xl">
@@ -154,7 +178,10 @@ export default function CheckoutPage() {
 
       <h1 className="text-[var(--text-heading)] font-semibold tracking-tight">Checkout</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Pay securely with Razorpay. Your cart total is <span className="font-semibold text-foreground">{total}</span>.
+        {razorpayAvailable
+          ? "Pay securely with Razorpay."
+          : "Razorpay is not configured yet. You can still place an order on WhatsApp."}{" "}
+        Your cart total is <span className="font-semibold text-foreground">{total}</span>.
       </p>
 
       {isCartEmpty && (
@@ -228,10 +255,23 @@ export default function CheckoutPage() {
         <Button
           type="button"
           className="w-full"
-          disabled={loading || isCartEmpty}
+          disabled={loading || isCartEmpty || !razorpayAvailable}
           onClick={startPayment}
         >
-          {loading ? "Starting payment..." : `Pay ${total}`}
+          {loading ? "Starting payment..." : razorpayAvailable ? `Pay ${total}` : "Razorpay not configured"}
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          disabled={isCartEmpty || !waHref}
+          onClick={() => {
+            if (!waHref) return;
+            window.open(waHref, "_blank", "noreferrer");
+          }}
+        >
+          Order on WhatsApp
         </Button>
       </div>
     </main>
