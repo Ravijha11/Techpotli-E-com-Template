@@ -8,15 +8,22 @@
 import AdminShell from "@/components/admin/AdminShell";
 import SiteSettingsForm from "@/components/admin/SiteSettingsForm";
 import { createClient } from "@/lib/supabase/server";
+import type { BrandSettings } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSite() {
   const supabase = await createClient();
-  const { data } = await supabase.from("site_settings").select("*").single();
+  const [{ data: settings }, { data: brand }] = await Promise.all([
+    supabase.from("site_settings").select("*").limit(1).maybeSingle(),
+    supabase.from("brand_settings").select("*").limit(1).maybeSingle(),
+  ]);
   return (
     <AdminShell title="Site settings">
-      <SiteSettingsForm initial={data ?? null} />
+      <SiteSettingsForm
+        initial={settings ?? null}
+        brandInitial={(brand as unknown as BrandSettings | null) ?? null}
+      />
     </AdminShell>
   );
 }

@@ -123,6 +123,11 @@ export default async function ProductPage({
               </Link>
             )}
 
+            {product.brand_name && (
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {product.brand_name}
+              </div>
+            )}
             <h1 className="text-[var(--text-heading)] font-semibold leading-tight">
               {product.name}
             </h1>

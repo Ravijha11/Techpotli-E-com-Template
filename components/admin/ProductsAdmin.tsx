@@ -35,6 +35,7 @@ export default function ProductsAdmin({ categories, initial }: Props) {
 
   // New product form
   const [name, setName] = React.useState("");
+  const [brandName, setBrandName] = React.useState("");
   const [categoryId, setCategoryId] = React.useState<string | null>(categories[0]?.id ?? null);
   const [imageUrl, setImageUrl] = React.useState<string | null>(null);
   const [mrp, setMrp] = React.useState<string>("1999");
@@ -42,6 +43,20 @@ export default function ProductsAdmin({ categories, initial }: Props) {
   const [desc, setDesc] = React.useState<string>("");
   const [featured, setFeatured] = React.useState(false);
   const [inStock, setInStock] = React.useState(true);
+
+  function getErrorMessage(e: unknown): string {
+    if (e instanceof Error) return e.message;
+    if (typeof e === "string") return e;
+    if (e && typeof e === "object" && "message" in e) {
+      const m = (e as { message?: unknown }).message;
+      if (typeof m === "string") return m;
+    }
+    try {
+      return JSON.stringify(e);
+    } catch {
+      return "Failed";
+    }
+  }
 
   async function refresh() {
     const supabase = createClient();
@@ -59,6 +74,7 @@ export default function ProductsAdmin({ categories, initial }: Props) {
       const supabase = createClient();
       const payload = {
         name,
+        brand_name: brandName.trim() ? brandName.trim() : null,
         slug: slugify(name),
         category_id: categoryId,
         description: desc || null,
@@ -76,12 +92,13 @@ export default function ProductsAdmin({ categories, initial }: Props) {
       const { error } = await supabase.from("products").insert(payload);
       if (error) throw error;
       setName("");
+      setBrandName("");
       setDesc("");
       setImageUrl(null);
       setMsg("Product added");
       await refresh();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Failed");
+      setMsg(getErrorMessage(e));
     }
   }
 
@@ -111,6 +128,10 @@ export default function ProductsAdmin({ categories, initial }: Props) {
           <div className="space-y-2">
             <Label>Name</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Banarasi Silk Saree - Red" />
+          </div>
+          <div className="space-y-2">
+            <Label>Brand name (optional)</Label>
+            <Input value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="e.g. Techpotli" />
           </div>
           <div className="space-y-2">
             <Label>Category</Label>

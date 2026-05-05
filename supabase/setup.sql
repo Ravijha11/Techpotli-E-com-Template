@@ -29,6 +29,7 @@ create table if not exists public.site_settings (
   -- Brand
   site_name text not null default 'My Store',
   logo_url text,
+  footer_copyright text,
   -- SEO
   meta_title text not null default 'My Store - Shop Online',
   meta_desc text not null default 'Shop the best products online',
@@ -94,6 +95,7 @@ create table if not exists public.categories (
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  brand_name text,
   slug text not null unique,
   category_id uuid references public.categories(id) on delete set null,
   description text,

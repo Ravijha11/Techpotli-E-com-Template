@@ -18,6 +18,7 @@ export type SiteSettings = {
   id: string;
   site_name: string;
   logo_url: string | null;
+  footer_copyright?: string | null;
   meta_title: string;
   meta_desc: string;
   og_image: string | null;
@@ -68,6 +69,7 @@ export type Category = {
 export type Product = {
   id: string;
   name: string;
+  brand_name?: string | null;
   slug: string;
   category_id: string | null;
   description: string | null;
