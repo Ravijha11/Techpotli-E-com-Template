@@ -82,17 +82,24 @@ export default function CheckoutPage() {
 
   React.useEffect(() => {
     // Needed for WhatsApp fallback when Razorpay isn't configured.
-    const supabase = createClient();
-    supabase
-      .from("site_settings")
-      .select("whatsapp")
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("site_settings")
+          .select("whatsapp")
+          .limit(1)
+          .maybeSingle();
         const w = typeof data?.whatsapp === "string" ? data.whatsapp : null;
-        setStorePhone(w);
-      })
-      .catch(() => setStorePhone(null));
+        if (!cancelled) setStorePhone(w);
+      } catch {
+        if (!cancelled) setStorePhone(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function startPayment() {
