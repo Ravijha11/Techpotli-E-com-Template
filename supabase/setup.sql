@@ -90,6 +90,24 @@ create table if not exists public.categories (
 );
 
 -- ============================================================
+-- SECTION 3B: SUBCATEGORIES
+-- ============================================================
+create table if not exists public.subcategories (
+  id uuid primary key default gen_random_uuid(),
+  category_id uuid not null references public.categories(id) on delete cascade,
+  name text not null,
+  slug text not null,
+  image_url text,
+  sort_order integer not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz default now(),
+  constraint subcategories_slug_format check (slug ~ '^[a-z0-9-]+$'),
+  constraint subcategories_unique_per_category unique (category_id, slug)
+);
+
+create index if not exists subcategories_category_id_idx on public.subcategories(category_id);
+
+-- ============================================================
 -- SECTION 4: PRODUCTS
 -- ============================================================
 create table if not exists public.products (
@@ -98,6 +116,7 @@ create table if not exists public.products (
   brand_name text,
   slug text not null unique,
   category_id uuid references public.categories(id) on delete set null,
+  subcategory_id uuid references public.subcategories(id) on delete set null,
   description text,
   image_url text not null,
   image_gallery text[] not null default '{}'::text[],
@@ -195,6 +214,7 @@ create index if not exists order_items_order_id_idx on public.order_items(order_
 alter table public.site_settings enable row level security;
 alter table public.banners enable row level security;
 alter table public.categories enable row level security;
+alter table public.subcategories enable row level security;
 alter table public.products enable row level security;
 alter table public.brand_settings enable row level security;
 alter table public.orders enable row level security;
@@ -211,6 +231,10 @@ for select using (true);
 
 drop policy if exists public_read on public.categories;
 create policy public_read on public.categories
+for select using (true);
+
+drop policy if exists public_read on public.subcategories;
+create policy public_read on public.subcategories
 for select using (true);
 
 drop policy if exists public_read on public.products;
@@ -234,6 +258,11 @@ with check (auth.role() = 'authenticated');
 
 drop policy if exists auth_write on public.categories;
 create policy auth_write on public.categories
+for all using (auth.role() = 'authenticated')
+with check (auth.role() = 'authenticated');
+
+drop policy if exists auth_write on public.subcategories;
+create policy auth_write on public.subcategories
 for all using (auth.role() = 'authenticated')
 with check (auth.role() = 'authenticated');
 
@@ -279,6 +308,7 @@ with check (auth.role() = 'authenticated');
 -- ============================================================
 create index if not exists products_slug_idx on public.products(slug);
 create index if not exists products_category_id_idx on public.products(category_id);
+create index if not exists products_subcategory_id_idx on public.products(subcategory_id);
 create index if not exists products_featured_true_idx on public.products(is_featured) where is_featured = true;
 create index if not exists products_in_stock_true_idx on public.products(in_stock) where in_stock = true;
 create index if not exists banners_active_sort_idx on public.banners(sort_order) where is_active = true;

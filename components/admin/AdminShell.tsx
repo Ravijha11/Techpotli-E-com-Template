@@ -42,6 +42,9 @@ export default function AdminShell({ title, children }: Props) {
                 <Link href="/admin/categories">Categories</Link>
               </Button>
               <Button asChild variant="ghost" className="justify-start">
+                <Link href="/admin/subcategories">Subcategories</Link>
+              </Button>
+              <Button asChild variant="ghost" className="justify-start">
                 <Link href="/admin/products">Products</Link>
               </Button>
               <Button asChild variant="ghost" className="justify-start">

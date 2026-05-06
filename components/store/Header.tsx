@@ -7,20 +7,25 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { Category, SiteSettings } from "@/types";
+import type { Category, SiteSettings, Subcategory } from "@/types";
 import CartButton from "./CartButton";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import HeaderAuth from "@/components/store/HeaderAuth";
 import CategoriesMenu from "@/components/store/CategoriesMenu";
 
-type Props = { settings: SiteSettings; categories: Category[]; query?: string };
+type Props = {
+  settings: SiteSettings;
+  categories: Category[];
+  subcategories?: Subcategory[];
+  query?: string;
+};
 
 /**
  * Header
  * Server component header (client cart button is a small island).
  */
-export default function Header({ settings, categories, query }: Props) {
+export default function Header({ settings, categories, subcategories, query }: Props) {
   return (
     <header className="sticky top-0 z-40 border-b bg-[var(--brand-primary)] text-white">
       <div className="container-pad flex h-14 items-center gap-3 sm:h-16">
@@ -64,7 +69,7 @@ export default function Header({ settings, categories, query }: Props) {
           <Link href="/" className="text-white/90 hover:text-white">
             Home
           </Link>
-          <CategoriesMenu categories={categories} />
+          <CategoriesMenu categories={categories} subcategories={subcategories} />
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

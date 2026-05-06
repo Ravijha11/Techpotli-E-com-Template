@@ -6,7 +6,7 @@ import { LogoutButton } from "@/components/logout-button";
 import AccountProfileForm from "@/components/store/AccountProfileForm";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/utils/store/formatPrice";
-import { getBrandSettings, getCategories, getSiteSettings } from "@/utils/store/queries";
+import { getBrandSettings, getCategories, getSiteSettings, getSubcategories } from "@/utils/store/queries";
 
 type OrderRow = {
   id: string;
@@ -28,9 +28,10 @@ type OrderItemRow = {
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
-  const [settings, categories, brand] = await Promise.all([
+  const [settings, categories, subcategories, brand] = await Promise.all([
     getSiteSettings(),
     getCategories(),
+    getSubcategories(),
     getBrandSettings(),
   ]);
 
@@ -87,7 +88,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <Header settings={safeSettings} categories={categories} />
+      <Header settings={safeSettings} categories={categories} subcategories={subcategories} />
       <main className="container-pad section-pad space-y-10">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>

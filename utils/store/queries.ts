@@ -14,6 +14,7 @@ import type {
   BrandSettings,
   Category,
   Product,
+  Subcategory,
   SiteSettings,
 } from "@/types";
 
@@ -100,6 +101,31 @@ export async function getCategories(): Promise<Category[]> {
     return data as unknown as Category[];
   } catch (error) {
     console.error("[getCategories] error:", error);
+    return [];
+  }
+}
+
+/**
+ * getSubcategories
+ * Fetches active subcategories ordered by sort_order.
+ * @returns Subcategory[]
+ */
+export async function getSubcategories(): Promise<Subcategory[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("subcategories")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+    if (error || !data) {
+      if (error) console.error("[getSubcategories] error:", error);
+      return [];
+    }
+    return data as unknown as Subcategory[];
+  } catch (error) {
+    console.error("[getSubcategories] error:", error);
     return [];
   }
 }
@@ -193,6 +219,34 @@ export async function getProductsByCategoryAll(
     return (data as unknown[]).map(normalizeProductRow);
   } catch (error) {
     console.error("[getProductsByCategoryAll] error:", error);
+    return [];
+  }
+}
+
+/**
+ * getProductsByCategorySubcategory
+ * Fetches products in a category narrowed to one subcategory (by subcategory_id).
+ */
+export async function getProductsByCategorySubcategory(
+  categoryId: string,
+  subcategoryId: string,
+): Promise<Product[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("category_id", categoryId)
+      .eq("subcategory_id", subcategoryId)
+      .order("sort_order", { ascending: true });
+    if (error || !data) {
+      if (error) console.error("[getProductsByCategorySubcategory] error:", error);
+      return [];
+    }
+    return (data as unknown[]).map(normalizeProductRow);
+  } catch (error) {
+    console.error("[getProductsByCategorySubcategory] error:", error);
     return [];
   }
 }
