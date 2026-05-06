@@ -12,13 +12,20 @@ import type { Product } from "@/types";
 import ProductCard from "@/components/store/ProductCard";
 import StockFilter from "@/components/store/StockFilter";
 
-type Props = { products: Product[] };
+type Props = {
+  products: Product[];
+  /** When set (subcategory filter active), empty state copy is more specific */
+  subcategoryFilterName?: string | null;
+};
 
 /**
  * CategoryProductsGrid
  * Renders filter UI and a responsive products grid.
  */
-export default function CategoryProductsGrid({ products }: Props) {
+export default function CategoryProductsGrid({
+  products,
+  subcategoryFilterName,
+}: Props) {
   const [mode, setMode] = React.useState<"all" | "in_stock">("all");
 
   const filtered =
@@ -38,7 +45,9 @@ export default function CategoryProductsGrid({ products }: Props) {
         <div className="rounded-2xl border bg-card p-8 text-center">
           <div className="text-base font-semibold">No products found</div>
           <div className="mt-1 text-sm text-muted-foreground">
-            Try switching filters or add products in Supabase.
+            {subcategoryFilterName
+              ? `No products are tagged with “${subcategoryFilterName}” yet. Assign a subcategory to products in Admin → Products, or clear the filter below.`
+              : "Try switching filters or add products in Supabase."}
           </div>
         </div>
       ) : (

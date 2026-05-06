@@ -20,6 +20,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
   getSiteSettings,
+  getSubcategories,
 } from "@/utils/store/queries";
 import ProductCard from "@/components/store/ProductCard";
 import { getDiscountPercent, getSavingsAmount, hasDiscount } from "@/utils/store/formatPrice";
@@ -50,9 +51,10 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [product, categories, settings] = await Promise.all([
+  const [product, categories, subcategories, settings] = await Promise.all([
     getProductBySlug(slug),
     getCategories(),
+    getSubcategories(),
     getSiteSettings(),
   ]);
 
@@ -90,7 +92,7 @@ export default async function ProductPage({
 
   return (
     <>
-      <Header settings={safeSettings} categories={categories} />
+      <Header settings={safeSettings} categories={categories} subcategories={subcategories} />
 
       <main className="container-pad section-pad">
         <div className="mb-4 text-sm text-muted-foreground">

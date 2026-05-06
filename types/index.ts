@@ -62,6 +62,21 @@ export type Category = {
 };
 
 /**
+ * Subcategory
+ * Purpose: Maps to `subcategories` (nested product groupings under a category).
+ */
+export type Subcategory = {
+  id: string;
+  category_id: string;
+  name: string;
+  slug: string;
+  image_url: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: Date | null;
+};
+
+/**
  * Product
  * Purpose: Maps to `products` (catalog + pricing + SEO).
  * INTERN NOTE: `slug` must be lowercase letters/numbers/dashes only.
@@ -72,6 +87,7 @@ export type Product = {
   brand_name?: string | null;
   slug: string;
   category_id: string | null;
+  subcategory_id?: string | null;
   description: string | null;
   image_url: string;
   image_gallery: string[];

@@ -20,6 +20,7 @@ import {
   getCategories,
   getFeaturedProducts,
   getProducts,
+  getSubcategories,
   getSiteSettings,
 } from "@/utils/store/queries";
 
@@ -40,10 +41,11 @@ export default async function Home({
   const q = (Array.isArray(qRaw) ? qRaw[0] : qRaw)?.trim() ?? "";
   const qLower = q.toLowerCase();
 
-  const [banners, categories, allProducts, featuredProducts, settings, brand] =
+  const [banners, categories, subcategories, allProducts, featuredProducts, settings, brand] =
     await Promise.all([
       getBanners(),
       getCategories(),
+      getSubcategories(),
       getProducts(),
       getFeaturedProducts(),
       getSiteSettings(),
@@ -85,7 +87,7 @@ export default async function Home({
 
   return (
     <>
-      <Header settings={safeSettings} categories={categories} query={q} />
+      <Header settings={safeSettings} categories={categories} subcategories={subcategories} query={q} />
       <main className="flex flex-col gap-6">
         <CategoryStrip categories={categories} />
         <div className="w-full">

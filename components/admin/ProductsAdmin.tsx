@@ -14,10 +14,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import StorageUploader from "@/components/admin/StorageUploader";
-import type { Category, Product } from "@/types";
+import type { Category, Product, Subcategory } from "@/types";
 
 type Props = {
   categories: Category[];
+  subcategories: Subcategory[];
   initial: Product[];
 };
 
