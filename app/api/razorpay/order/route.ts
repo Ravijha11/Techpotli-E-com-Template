@@ -41,8 +41,12 @@ export async function POST(request: Request) {
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keyId || !keySecret) {
       return NextResponse.json(
-        { error: "Razorpay env vars missing" },
-        { status: 500 },
+        {
+          error:
+            "Razorpay is not configured yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to your env vars.",
+          code: "RAZORPAY_NOT_CONFIGURED",
+        },
+        { status: 503 },
       );
     }
 

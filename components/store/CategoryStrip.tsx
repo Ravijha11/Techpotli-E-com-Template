@@ -8,16 +8,16 @@ export default function CategoryStrip({ categories }: Props) {
   if (!categories || categories.length === 0) return null;
 
   return (
-    <section className="bg-white">
+    <section className="border-b border-blue-100 bg-gradient-to-r from-blue-50 via-rose-50 to-amber-50">
       <div className="container-pad">
-        <div className="flex gap-2 overflow-x-auto py-3 scrollbar-hide">
+        <div className="flex gap-2 overflow-x-auto py-3 scrollbar-hide sm:gap-3">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/category/${cat.slug}`}
-              className="group flex w-[88px] flex-shrink-0 flex-col items-center gap-2 rounded-md px-2 py-2 hover:bg-muted"
+              className="group flex w-[82px] flex-shrink-0 flex-col items-center gap-2 rounded-sm px-2 py-2 transition-all hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-sm sm:w-[96px]"
             >
-              <div className="relative h-14 w-14 overflow-hidden rounded-full bg-muted">
+              <div className="relative h-12 w-12 overflow-hidden rounded-full bg-white ring-2 ring-white shadow-sm sm:h-14 sm:w-14">
                 {cat.image_url ? (
                   <Image
                     src={cat.image_url}

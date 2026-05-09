@@ -26,7 +26,7 @@ This project uses:
 - Password reset redirect to `/auth/update-password`
 
 ### 3) SQL setup order
-Run these in Supabase SQL Editor, in this order:
+For a **fresh Supabase project** (e.g. when reusing this template for a new website), run these in Supabase SQL Editor, in this order:
 
 1. `supabase/setup.sql`
 2. `supabase/admin_policies.sql`
@@ -34,6 +34,7 @@ Run these in Supabase SQL Editor, in this order:
 
 Notes:
 - `setup.sql` creates tables, RLS, and basic public read policies.
+- Fresh setup includes recursive `categories.parent_id` for category trees and a `brands` table for selectable product brands.
 - `admin_policies.sql` tightens writes and order access for admins via `public.is_admin()`.
 - `customer_order_policies.sql` allows customers to read only their own orders (by matching `orders.customer_email` to the logged-in user’s email in the JWT).
 

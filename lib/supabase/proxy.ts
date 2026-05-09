@@ -8,12 +8,19 @@ export async function updateSession(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
+  const isAdminLogin = pathname.startsWith("/admin/login");
   const isProtectedRoute =
-    pathname.startsWith("/account") || pathname.startsWith("/admin");
+    pathname.startsWith("/account") || (pathname.startsWith("/admin") && !isAdminLogin);
+  const hasOAuthCode = request.nextUrl.searchParams.has("code");
 
-  // Only do Supabase session work for protected routes.
-  // This avoids a slow auth roundtrip on every public page request.
-  if (!isProtectedRoute) {
+  // PKCE / OAuth returns (often `/?code=...`) land on paths that aren't
+  // account/admin; we still must refresh cookies there. Same for `/auth/*`.
+  const needsSupabaseRefresh =
+    isProtectedRoute ||
+    pathname.startsWith("/auth") ||
+    hasOAuthCode;
+
+  if (!needsSupabaseRefresh) {
     return supabaseResponse;
   }
 
@@ -54,8 +61,16 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  let user: unknown = null;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    if (!error) user = data?.claims ?? null;
+  } catch {
+    // Common in dev when cookies/session get out of sync:
+    // "Invalid Refresh Token: Refresh Token Not Found"
+    // Treat as unauthenticated and let the redirect logic handle it.
+    user = null;
+  }
 
   if (
     isProtectedRoute &&
@@ -65,7 +80,7 @@ export async function updateSession(request: NextRequest) {
   ) {
     // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/auth/login";
     return NextResponse.redirect(url);
   }
 

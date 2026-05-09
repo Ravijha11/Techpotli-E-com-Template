@@ -6,6 +6,8 @@
 // ============================================
 
 import { requireAdminClaims } from "@/utils/admin/serverAuth";
+import { AdminBrandProvider } from "@/components/admin/AdminBrandProvider";
+import { getSiteSettings } from "@/utils/store/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,9 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   await requireAdminClaims();
-  return children;
+  const settings = await getSiteSettings();
+  const brandName = settings?.site_name?.trim() || "Admin Console";
+
+  return <AdminBrandProvider brandName={brandName}>{children}</AdminBrandProvider>;
 }
 

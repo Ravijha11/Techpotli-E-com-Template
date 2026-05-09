@@ -35,20 +35,62 @@ with check (public.is_admin());
 
 -- categories
 drop policy if exists auth_write on public.categories;
+drop policy if exists admin_write on public.categories;
 create policy admin_write on public.categories
+for all
+using (public.is_admin())
+with check (public.is_admin());
+
+-- legacy subcategories table (kept for older projects)
+drop policy if exists auth_write on public.subcategories;
+drop policy if exists admin_write on public.subcategories;
+create policy admin_write on public.subcategories
+for all
+using (public.is_admin())
+with check (public.is_admin());
+
+-- product brands
+drop policy if exists auth_write on public.brands;
+drop policy if exists admin_write on public.brands;
+create policy admin_write on public.brands
 for all
 using (public.is_admin())
 with check (public.is_admin());
 
 -- products
 drop policy if exists auth_write on public.products;
+drop policy if exists admin_write on public.products;
 create policy admin_write on public.products
+for all
+using (public.is_admin())
+with check (public.is_admin());
+
+-- homepage builder sections
+drop policy if exists auth_write on public.homepage_sections;
+drop policy if exists admin_write on public.homepage_sections;
+create policy admin_write on public.homepage_sections
+for all
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists auth_write on public.homepage_section_products;
+drop policy if exists admin_write on public.homepage_section_products;
+create policy admin_write on public.homepage_section_products
+for all
+using (public.is_admin())
+with check (public.is_admin());
+
+-- coupons
+drop policy if exists auth_write on public.coupons;
+drop policy if exists admin_write on public.coupons;
+create policy admin_write on public.coupons
 for all
 using (public.is_admin())
 with check (public.is_admin());
 
 -- brand_settings
 drop policy if exists auth_write on public.brand_settings;
+drop policy if exists admin_write on public.brand_settings;
 create policy admin_write on public.brand_settings
 for all
 using (public.is_admin())
@@ -72,6 +114,17 @@ for select using (public.is_admin());
 
 drop policy if exists auth_update_order_items on public.order_items;
 create policy admin_update on public.order_items
+for update using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists auth_read_payment_attempts on public.payment_attempts;
+drop policy if exists admin_read on public.payment_attempts;
+create policy admin_read on public.payment_attempts
+for select using (public.is_admin());
+
+drop policy if exists auth_update_payment_attempts on public.payment_attempts;
+drop policy if exists admin_update on public.payment_attempts;
+create policy admin_update on public.payment_attempts
 for update using (public.is_admin())
 with check (public.is_admin());
 

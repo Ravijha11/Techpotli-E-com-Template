@@ -37,11 +37,11 @@ export default function CartButton({ phone }: Props) {
         <Button
           variant="ghost"
           size="icon"
-          className="relative text-white hover:bg-white/10 hover:text-white"
+          className="relative h-10 w-10 rounded-sm text-slate-800 hover:bg-slate-100 hover:text-slate-950"
         >
           <ShoppingBag className="h-5 w-5" />
           {cart.totalItems > 0 && (
-            <Badge className="absolute -right-1 -top-1 h-5 min-w-5 justify-center rounded-full bg-white px-1 text-[var(--brand-primary)] hover:bg-white">
+            <Badge className="absolute -right-1 -top-1 h-5 min-w-5 justify-center rounded-full bg-[var(--brand-primary)] px-1 text-white hover:bg-[var(--brand-primary)]">
               {cart.totalItems}
             </Badge>
           )}

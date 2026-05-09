@@ -15,6 +15,10 @@ type Props = { settings: SiteSettings; brand?: BrandSettings | null };
  * Simple footer with site name and optional social links.
  */
 export default function Footer({ settings, brand }: Props) {
+  const copyright =
+    settings.footer_copyright?.trim() ||
+    `© ${settings.site_name}. All rights reserved.`;
+
   return (
     <footer className="mt-16 border-t">
       <div className="container-pad grid gap-10 py-12 md:grid-cols-3">
@@ -70,7 +74,7 @@ export default function Footer({ settings, brand }: Props) {
 
       <div className="border-t py-6">
         <div className="container-pad text-center text-xs text-muted-foreground">
-          © {settings.site_name}. All rights reserved.
+          {copyright}
         </div>
       </div>
     </footer>

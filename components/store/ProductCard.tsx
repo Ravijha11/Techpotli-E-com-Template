@@ -35,11 +35,11 @@ export default function ProductCard({
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group relative block overflow-hidden rounded-md border bg-card transition-shadow duration-200 hover:shadow-soft"
+      className="group relative block h-full overflow-hidden rounded-sm border border-blue-100/70 bg-white/95 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_18px_45px_rgba(37,99,235,0.14)]"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-muted">
+      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-blue-50 via-rose-50 to-amber-50">
         {discounted && (
-          <div className="pointer-events-none absolute left-2 top-2 z-10 rounded-sm bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">
+          <div className="pointer-events-none absolute left-2 top-2 z-10 rounded-sm bg-gradient-to-r from-emerald-500 to-teal-500 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm sm:px-2 sm:text-xs">
             {percent}% OFF
           </div>
         )}
@@ -60,8 +60,14 @@ export default function ProductCard({
         )}
       </div>
 
-      <div className="space-y-2 p-3">
-        <div className="line-clamp-2 text-sm font-normal leading-snug text-foreground/90">
+      <div className="space-y-2 p-2.5 sm:p-3">
+        <div className="h-1 w-12 rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-rose-500 opacity-70 transition-all group-hover:w-20" />
+        {(product.brand?.name || product.brand_name) && (
+          <div className="truncate text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:text-[11px]">
+            {product.brand?.name ?? product.brand_name}
+          </div>
+        )}
+        <div className="line-clamp-2 min-h-[2.5rem] text-xs font-medium leading-snug text-foreground/90 sm:text-sm">
           {product.name}
         </div>
 

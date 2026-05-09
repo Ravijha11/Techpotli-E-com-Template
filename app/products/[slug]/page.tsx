@@ -20,9 +20,12 @@ import {
   getProductBySlug,
   getRelatedProducts,
   getSiteSettings,
+  getSubcategories,
 } from "@/utils/store/queries";
 import ProductCard from "@/components/store/ProductCard";
 import { getDiscountPercent, getSavingsAmount, hasDiscount } from "@/utils/store/formatPrice";
+
+export const dynamic = "force-dynamic";
 
 export async function generateStaticParams() {
   const slugs = await getAllProductSlugs();
@@ -48,9 +51,10 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [product, categories, settings] = await Promise.all([
+  const [product, categories, subcategories, settings] = await Promise.all([
     getProductBySlug(slug),
     getCategories(),
+    getSubcategories(),
     getSiteSettings(),
   ]);
 
@@ -88,7 +92,7 @@ export default async function ProductPage({
 
   return (
     <>
-      <Header settings={safeSettings} categories={categories} />
+      <Header settings={safeSettings} categories={categories} subcategories={subcategories} />
 
       <main className="container-pad section-pad">
         <div className="mb-4 text-sm text-muted-foreground">
@@ -121,6 +125,11 @@ export default async function ProductPage({
               </Link>
             )}
 
+            {(product.brand?.name || product.brand_name) && (
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {product.brand?.name ?? product.brand_name}
+              </div>
+            )}
             <h1 className="text-[var(--text-heading)] font-semibold leading-tight">
               {product.name}
             </h1>
