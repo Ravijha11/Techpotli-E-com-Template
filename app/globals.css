@@ -63,6 +63,9 @@
     --brand-accent: #ffe11b;
     --brand-whatsapp: #25d366;
     --brand-success: #10b981;
+    --brand-coral: #ff6b6b;
+    --brand-violet: #8b5cf6;
+    --brand-sky: #38bdf8;
 
     /* Luxe surfaces */
     --shadow-soft: 0 8px 30px rgba(15, 23, 42, 0.08);
@@ -110,6 +113,10 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    background:
+      radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 28rem),
+      radial-gradient(circle at top right, rgba(255, 107, 107, 0.12), transparent 26rem),
+      linear-gradient(180deg, #f8fbff 0%, #fff7ed 42%, #f8fafc 100%);
   }
 }
 

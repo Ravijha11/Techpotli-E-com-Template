@@ -55,7 +55,7 @@ export default function Carousel({ banners }: Props) {
       onTouchEnd={() => setPaused(false)}
     >
       <div className="relative w-full">
-        <div className="relative h-[58vw] min-h-[260px] max-h-[520px] w-full overflow-hidden bg-muted sm:h-[46vw] lg:h-[420px]">
+        <div className="relative h-[62vw] min-h-[210px] max-h-[520px] w-full overflow-hidden bg-muted sm:h-[46vw] sm:min-h-[280px] lg:h-[420px]">
           {current.click_url ? (
             <Link href={current.click_url} className="block h-full w-full">
               <Image
@@ -81,15 +81,15 @@ export default function Carousel({ banners }: Props) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
           {(current.title || current.subtitle || (current.cta_text && current.click_url)) && (
-            <div className="container-pad absolute bottom-6 left-0 right-0">
-              <div className="max-w-xl space-y-2 text-white">
+            <div className="container-pad absolute bottom-4 left-0 right-0 sm:bottom-6">
+              <div className="max-w-xl space-y-1.5 text-white sm:space-y-2">
                 {current.title && (
                   <div className="text-[var(--text-subheading)] font-semibold leading-tight">
                     {current.title}
                   </div>
                 )}
                 {current.subtitle && (
-                  <div className="text-sm text-white/90 sm:text-base">
+                  <div className="line-clamp-2 text-xs text-white/90 sm:text-base">
                     {current.subtitle}
                   </div>
                 )}
@@ -111,7 +111,7 @@ export default function Carousel({ banners }: Props) {
                 type="button"
                 aria-label="Previous banner"
                 onClick={() => setIndex((i) => clampIndex(i - 1))}
-                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/35 p-2 text-white backdrop-blur hover:bg-black/45"
+                className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/35 p-1.5 text-white backdrop-blur hover:bg-black/45 sm:left-3 sm:p-2"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -119,7 +119,7 @@ export default function Carousel({ banners }: Props) {
                 type="button"
                 aria-label="Next banner"
                 onClick={() => setIndex((i) => clampIndex(i + 1))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/35 p-2 text-white backdrop-blur hover:bg-black/45"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/35 p-1.5 text-white backdrop-blur hover:bg-black/45 sm:right-3 sm:p-2"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

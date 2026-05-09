@@ -141,11 +141,11 @@ export default async function CategoryPage({
           )}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-2xl border bg-card p-4">
+            <div className="rounded-sm border bg-card p-3 shadow-sm sm:p-4">
               <div className="text-sm font-semibold">Subcategories</div>
-              <div className="mt-3 flex gap-2 overflow-x-auto lg:grid lg:overflow-visible">
+              <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide lg:grid lg:overflow-visible lg:pb-0">
                 <Link
                   href={`/category/${category.slug}`}
                   className={`min-w-max rounded-sm border px-3 py-2 text-sm ${!activeSub ? "border-blue-200 bg-blue-600 text-white" : "bg-background text-muted-foreground hover:text-foreground"}`}

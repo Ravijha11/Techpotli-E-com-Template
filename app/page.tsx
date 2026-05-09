@@ -91,7 +91,7 @@ export default async function Home({
   return (
     <>
       <Header settings={safeSettings} categories={categories} subcategories={subcategories} query={q} />
-      <main className="flex flex-col gap-6">
+      <main className="flex flex-col gap-4 sm:gap-6">
         <CategoryStrip categories={categories} />
         <div className="w-full">
           <Carousel banners={banners} />
@@ -103,7 +103,7 @@ export default async function Home({
               Showing results for{" "}
               <span className="font-semibold text-foreground">{q}</span>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {filteredAllProducts.map((p, i) => (
                 <ProductCard key={p.id} product={p} priority={i < 4} />
               ))}
@@ -152,7 +152,7 @@ export default async function Home({
                 <h2 className="text-[var(--text-subheading)] font-semibold tracking-tight">
                   Products
                 </h2>
-                <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
                   {filteredAllProducts.map((p, i) => (
                     <ProductCard key={p.id} product={p} priority={i < 4} />
                   ))}

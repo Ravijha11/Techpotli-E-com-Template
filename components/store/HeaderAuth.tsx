@@ -31,7 +31,7 @@ export default function HeaderAuth() {
 
   if (!signedIn) {
     return (
-      <Button asChild variant="fk" className="h-9">
+      <Button asChild className="h-10 rounded-sm bg-[var(--brand-primary)] px-4 text-white hover:bg-[var(--brand-primary-hover)]">
         <Link href="/auth/login">Login</Link>
       </Button>
     );
@@ -39,13 +39,13 @@ export default function HeaderAuth() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button asChild variant="ghost" className="h-9 text-white hover:bg-white/10 hover:text-white">
+      <Button asChild variant="ghost" className="h-10 rounded-sm text-slate-700 hover:bg-slate-100 hover:text-slate-950">
         <Link href="/account">Account</Link>
       </Button>
       <Button
         type="button"
         variant="ghost"
-        className="h-9 text-white hover:bg-white/10 hover:text-white"
+        className="h-10 rounded-sm text-slate-700 hover:bg-slate-100 hover:text-slate-950"
         onClick={async () => {
           const supabase = createClient();
           await supabase.auth.signOut();

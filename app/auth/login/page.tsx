@@ -1,5 +1,6 @@
 import { getSiteSettings } from "@/utils/store/queries";
 import { LoginForm } from "@/components/login-form";
+import Image from "next/image";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -34,19 +35,29 @@ export default async function Page() {
           </div>
         </div>
 
-        <div className="hidden border-l bg-slate-950 p-8 text-white lg:flex lg:flex-col lg:justify-between">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-200">
+        <div className="border-t bg-slate-950 p-4 text-white sm:p-6 lg:border-l lg:border-t-0 lg:p-8">
+          <div className="relative overflow-hidden rounded-sm border border-white/15 bg-white">
+            <Image
+              src="/customer login.png"
+              alt={`${companyName} customer login`}
+              width={1024}
+              height={768}
+              priority
+              className="h-auto w-full object-contain"
+            />
+          </div>
+          <div className="mt-4 border border-white/15 bg-white/10 p-4 backdrop-blur sm:p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-100 sm:text-xs">
               Customer Benefits
             </div>
-            <div className="mt-4 text-3xl font-semibold leading-tight">
+            <div className="mt-2 text-xl font-semibold leading-tight sm:text-2xl">
               Orders, delivery updates, and faster checkout in one place.
             </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3 text-xs uppercase tracking-[0.14em] text-blue-100">
-            <span className="border border-white/15 bg-white/10 px-3 py-3">Orders</span>
-            <span className="border border-white/15 bg-white/10 px-3 py-3">Coupons</span>
-            <span className="border border-white/15 bg-white/10 px-3 py-3">Profile</span>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] uppercase tracking-[0.14em] text-blue-100 sm:gap-3 sm:text-xs">
+              <span className="border border-white/15 bg-white/10 px-3 py-2 sm:py-3">Orders</span>
+              <span className="border border-white/15 bg-white/10 px-3 py-2 sm:py-3">Coupons</span>
+              <span className="border border-white/15 bg-white/10 px-3 py-2 sm:py-3">Profile</span>
+            </div>
           </div>
         </div>
       </div>
