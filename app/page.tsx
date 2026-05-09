@@ -68,11 +68,25 @@ export default async function Home({
     updated_at: null,
   };
 
+  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
+  const subcategoryNameById = new Map(
+    subcategories.map((subcategory) => [subcategory.id, subcategory.name]),
+  );
+
   const matchesQuery = (p: Product) => {
     if (!qLower) return true;
     const name = (p.name ?? "").toLowerCase();
     const tags = (p.tags ?? []).join(" ").toLowerCase();
-    return name.includes(qLower) || tags.includes(qLower);
+    const brand = (p.brand?.name ?? p.brand_name ?? "").toLowerCase();
+    const category = p.category_id
+      ? (categoryNameById.get(p.category_id) ?? "").toLowerCase()
+      : "";
+    const subcategory = p.subcategory_id
+      ? (subcategoryNameById.get(p.subcategory_id) ?? "").toLowerCase()
+      : "";
+    return [name, tags, brand, category, subcategory].some((value) =>
+      value.includes(qLower),
+    );
   };
 
   const filteredAllProducts = qLower ? allProducts.filter(matchesQuery) : allProducts;
@@ -99,15 +113,22 @@ export default async function Home({
 
         {qLower && (
           <section className="container-pad pt-2">
-            <div className="text-sm text-muted-foreground">
-              Showing results for{" "}
-              <span className="font-semibold text-foreground">{q}</span>
+            <div className="rounded-sm border border-blue-100 bg-white/80 p-4 shadow-sm">
+              <div className="text-sm text-muted-foreground">
+                Showing <span className="font-semibold text-foreground">{filteredAllProducts.length}</span>{" "}
+                results for <span className="font-semibold text-foreground">{q}</span>
+              </div>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {filteredAllProducts.map((p, i) => (
                 <ProductCard key={p.id} product={p} priority={i < 4} />
               ))}
             </div>
+            {filteredAllProducts.length === 0 && (
+              <div className="mt-5 rounded-sm border bg-white/80 p-8 text-center text-sm text-muted-foreground">
+                No products found. Try searching by product, brand, or category name.
+              </div>
+            )}
           </section>
         )}
 

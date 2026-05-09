@@ -12,7 +12,7 @@ export default async function Page() {
   return (
     <div className="flex min-h-svh w-full items-center justify-center bg-gradient-to-br from-blue-50 via-white to-slate-100 p-4 sm:p-6">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-sm border bg-white shadow-[0_24px_70px_rgba(15,23,42,0.12)] lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex items-center justify-center p-6 sm:p-10">
+        <div className="order-2 flex items-center justify-center p-6 sm:p-10 lg:order-1">
           <div className="w-full max-w-md space-y-7">
             <div>
               <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
@@ -35,7 +35,7 @@ export default async function Page() {
           </div>
         </div>
 
-        <div className="border-t bg-slate-950 p-4 text-white sm:p-6 lg:border-l lg:border-t-0 lg:p-8">
+        <div className="order-1 border-b bg-slate-950 p-4 text-white sm:p-6 lg:order-2 lg:border-b-0 lg:border-l lg:p-8">
           <div className="relative overflow-hidden rounded-sm border border-white/15 bg-white">
             <Image
               src="/customer login.png"
