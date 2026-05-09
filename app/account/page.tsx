@@ -13,7 +13,13 @@ type OrderRow = {
   created_at: string | null;
   customer_email: string | null;
   total_amount: number;
+  subtotal_amount?: number;
+  discount_amount?: number;
+  coupon_code?: string | null;
   status: string;
+  payment_method?: string | null;
+  payment_status?: string | null;
+  shipping_address?: string | null;
 };
 
 type OrderItemRow = {
@@ -63,8 +69,8 @@ export default async function AccountPage() {
 
   const { data: ordersData } = await supabase
     .from("orders")
-    .select("id, created_at, customer_email, total_amount, status")
-    .eq("customer_email", email)
+    .select("id, created_at, customer_email, total_amount, subtotal_amount, discount_amount, coupon_code, status, payment_method, payment_status, shipping_address")
+    .or(`customer_email.eq.${email},user_id.eq.${user.id}`)
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -143,6 +149,12 @@ export default async function AccountPage() {
                           {o.status}
                         </span>
                       </div>
+                      <div className="text-xs text-muted-foreground">
+                        Payment:{" "}
+                        <span className="font-medium text-foreground">
+                          {o.payment_method ?? "razorpay"} · {o.payment_status ?? "pending"}
+                        </span>
+                      </div>
                       {o.created_at && (
                         <div className="text-xs text-muted-foreground">
                           Placed: {new Date(o.created_at).toLocaleString()}
@@ -150,9 +162,20 @@ export default async function AccountPage() {
                       )}
                     </div>
 
-                    <div className="text-sm font-semibold">
-                      {formatINR(Number(o.total_amount))}
+                    <div className="text-right text-sm">
+                      <div className="font-semibold">{formatINR(Number(o.total_amount))}</div>
+                      {Number(o.discount_amount ?? 0) > 0 && (
+                        <div className="text-xs text-emerald-700">
+                          Saved {formatINR(Number(o.discount_amount))} {o.coupon_code ? `with ${o.coupon_code}` : ""}
+                        </div>
+                      )}
                     </div>
+                  </div>
+
+                  <div className="mt-3 grid gap-1 border-t pt-3 text-xs text-muted-foreground">
+                    <div>Subtotal: {formatINR(Number(o.subtotal_amount ?? o.total_amount))}</div>
+                    <div>Discount: {formatINR(Number(o.discount_amount ?? 0))}</div>
+                    {o.shipping_address && <div className="whitespace-pre-line">Deliver to: {o.shipping_address}</div>}
                   </div>
 
                   {itemsByOrder.get(o.id)?.length ? (

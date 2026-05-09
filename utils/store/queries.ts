@@ -11,12 +11,17 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type {
   Banner,
+  Brand,
   BrandSettings,
   Category,
+  CategoryTreeNode,
+  HomepageSection,
   Product,
   Subcategory,
   SiteSettings,
 } from "@/types";
+
+const PRODUCT_SELECT = "*, brand:brands(*)";
 
 function safeArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
@@ -24,11 +29,59 @@ function safeArray<T>(value: unknown): T[] {
 
 function normalizeProductRow(row: unknown): Product {
   const base = row as unknown as Product & { image_gallery?: unknown; tags?: unknown };
+  const brand = base.brand ?? null;
   return {
     ...(base as Product),
+    brand,
+    brand_name: base.brand_name ?? brand?.name ?? null,
     image_gallery: safeArray<string>(base.image_gallery),
     tags: safeArray<string>(base.tags),
   };
+}
+
+function buildCategoryTree(categories: Category[]): CategoryTreeNode[] {
+  const byId = new Map<string, CategoryTreeNode>();
+  categories.forEach((category) => {
+    byId.set(category.id, { ...category, children: [], depth: 0 });
+  });
+
+  const roots: CategoryTreeNode[] = [];
+  byId.forEach((node) => {
+    const parent = node.parent_id ? byId.get(node.parent_id) : undefined;
+    if (parent) {
+      node.depth = parent.depth + 1;
+      parent.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  });
+
+  const sortTree = (nodes: CategoryTreeNode[]) => {
+    nodes.sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
+    nodes.forEach((node) => {
+      node.children.forEach((child) => {
+        child.depth = node.depth + 1;
+      });
+      sortTree(node.children);
+    });
+  };
+  sortTree(roots);
+  return roots;
+}
+
+function collectCategoryIds(categories: Category[], rootId: string): string[] {
+  const ids = new Set<string>([rootId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    categories.forEach((category) => {
+      if (category.parent_id && ids.has(category.parent_id) && !ids.has(category.id)) {
+        ids.add(category.id);
+        changed = true;
+      }
+    });
+  }
+  return Array.from(ids);
 }
 
 function getPublicClient() {
@@ -74,6 +127,7 @@ export async function getBanners(): Promise<Banner[]> {
       .from("banners")
       .select("*")
       .eq("is_active", true)
+      .eq("placement", "hero")
       .order("sort_order", { ascending: true });
     if (error || !data) return [];
     return data as unknown as Banner[];
@@ -85,10 +139,28 @@ export async function getBanners(): Promise<Banner[]> {
 
 /**
  * getCategories
- * Fetches active categories ordered by sort_order.
+ * Fetches active root categories ordered by sort_order.
  * @returns Category[]
  */
 export async function getCategories(): Promise<Category[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .eq("is_active", true)
+      .is("parent_id", null)
+      .order("sort_order", { ascending: true });
+    if (error || !data) return [];
+    return data as unknown as Category[];
+  } catch (error) {
+    console.error("[getCategories] error:", error);
+    return [];
+  }
+}
+
+export async function getAllCategories(): Promise<Category[]> {
   try {
     const supabase = getPublicClient();
     if (!supabase) return [];
@@ -100,30 +172,174 @@ export async function getCategories(): Promise<Category[]> {
     if (error || !data) return [];
     return data as unknown as Category[];
   } catch (error) {
-    console.error("[getCategories] error:", error);
+    console.error("[getAllCategories] error:", error);
+    return [];
+  }
+}
+
+export async function getCategoryTree(): Promise<CategoryTreeNode[]> {
+  const categories = await getAllCategories();
+  return buildCategoryTree(categories);
+}
+
+export async function getBrands(): Promise<Brand[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("brands")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
+    if (error || !data) return [];
+    return data as unknown as Brand[];
+  } catch (error) {
+    console.error("[getBrands] error:", error);
+    return [];
+  }
+}
+
+async function getProductsForHomepageSection(
+  section: HomepageSection,
+): Promise<Product[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+
+    if (section.product_source === "manual") {
+      const { data: links, error: linksError } = await supabase
+        .from("homepage_section_products")
+        .select("product_id, sort_order")
+        .eq("section_id", section.id)
+        .order("sort_order", { ascending: true });
+      if (linksError || !links || links.length === 0) return [];
+
+      const orderedIds = (links as { product_id: string; sort_order: number }[]).map(
+        (link) => link.product_id,
+      );
+      const { data, error } = await supabase
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .in("id", orderedIds)
+        .eq("in_stock", true);
+      if (error || !data) return [];
+
+      const byId = new Map(
+        (data as unknown[]).map((row) => {
+          const product = normalizeProductRow(row);
+          return [product.id, product];
+        }),
+      );
+      return orderedIds
+        .map((id) => byId.get(id))
+        .filter((product): product is Product => Boolean(product))
+        .slice(0, section.max_items);
+    }
+
+    let query = supabase
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("in_stock", true)
+      .limit(section.max_items);
+
+    if (section.product_source === "featured") {
+      query = query.eq("is_featured", true).order("sort_order", { ascending: true });
+    } else if (section.product_source === "new_arrivals") {
+      query = query.order("created_at", { ascending: false });
+    } else if (section.product_source === "category" && section.category_id) {
+      const categoryIds = collectCategoryIds(await getAllCategories(), section.category_id);
+      query = query.in("category_id", categoryIds).order("sort_order", { ascending: true });
+    } else if (section.product_source === "brand" && section.brand_id) {
+      query = query.eq("brand_id", section.brand_id).order("sort_order", { ascending: true });
+    } else {
+      return [];
+    }
+
+    const { data, error } = await query;
+    if (error || !data) return [];
+    return (data as unknown[]).map(normalizeProductRow);
+  } catch (error) {
+    console.error("[getProductsForHomepageSection] error:", error);
+    return [];
+  }
+}
+
+async function getBannersForSection(sectionId: string): Promise<Banner[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("banners")
+      .select("*")
+      .eq("is_active", true)
+      .eq("section_id", sectionId)
+      .order("sort_order", { ascending: true });
+    if (error || !data) return [];
+    return data as unknown as Banner[];
+  } catch (error) {
+    console.error("[getBannersForSection] error:", error);
+    return [];
+  }
+}
+
+export async function getHomepageSections(): Promise<HomepageSection[]> {
+  try {
+    const supabase = getPublicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("homepage_sections")
+      .select("*, category:categories(*), brand:brands(*)")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+    if (error || !data) return [];
+
+    const sections = data as unknown as HomepageSection[];
+    return await Promise.all(
+      sections.map(async (section) => {
+        if (section.section_type === "products") {
+          return {
+            ...section,
+            products: await getProductsForHomepageSection(section),
+            banners: [],
+          };
+        }
+        if (section.section_type === "banner") {
+          return {
+            ...section,
+            products: [],
+            banners: await getBannersForSection(section.id),
+          };
+        }
+        return { ...section, products: [], banners: [] };
+      }),
+    );
+  } catch (error) {
+    console.error("[getHomepageSections] error:", error);
     return [];
   }
 }
 
 /**
  * getSubcategories
- * Fetches active subcategories ordered by sort_order.
+ * Compatibility helper: returns non-root category tree nodes as subcategories.
  * @returns Subcategory[]
  */
 export async function getSubcategories(): Promise<Subcategory[]> {
   try {
-    const supabase = getPublicClient();
-    if (!supabase) return [];
-    const { data, error } = await supabase
-      .from("subcategories")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-    if (error || !data) {
-      if (error) console.error("[getSubcategories] error:", error);
-      return [];
-    }
-    return data as unknown as Subcategory[];
+    const categories = await getAllCategories();
+    return categories
+      .filter((category) => category.parent_id)
+      .map((category) => ({
+        id: category.id,
+        category_id: category.parent_id as string,
+        name: category.name,
+        slug: category.slug,
+        image_url: category.image_url,
+        sort_order: category.sort_order,
+        is_active: category.is_active,
+        created_at: category.created_at,
+      }));
   } catch (error) {
     console.error("[getSubcategories] error:", error);
     return [];
@@ -141,7 +357,7 @@ export async function getProducts(): Promise<Product[]> {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(PRODUCT_SELECT)
       .eq("in_stock", true)
       .order("sort_order", { ascending: true });
     if (error || !data) return [];
@@ -163,7 +379,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     if (!supabase) return null;
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(PRODUCT_SELECT)
       .eq("slug", slug)
       .single();
     if (error || !data) return null;
@@ -185,10 +401,11 @@ export async function getProductsByCategory(
   try {
     const supabase = getPublicClient();
     if (!supabase) return [];
+    const categoryIds = collectCategoryIds(await getAllCategories(), categoryId);
     const { data, error } = await supabase
       .from("products")
-      .select("*")
-      .eq("category_id", categoryId)
+      .select(PRODUCT_SELECT)
+      .in("category_id", categoryIds)
       .eq("in_stock", true)
       .order("sort_order", { ascending: true });
     if (error || !data) return [];
@@ -210,10 +427,11 @@ export async function getProductsByCategoryAll(
   try {
     const supabase = getPublicClient();
     if (!supabase) return [];
+    const categoryIds = collectCategoryIds(await getAllCategories(), categoryId);
     const { data, error } = await supabase
       .from("products")
-      .select("*")
-      .eq("category_id", categoryId)
+      .select(PRODUCT_SELECT)
+      .in("category_id", categoryIds)
       .order("sort_order", { ascending: true });
     if (error || !data) return [];
     return (data as unknown[]).map(normalizeProductRow);
@@ -225,20 +443,20 @@ export async function getProductsByCategoryAll(
 
 /**
  * getProductsByCategorySubcategory
- * Fetches products in a category narrowed to one subcategory (by subcategory_id).
+ * Fetches products narrowed to a child category tree node.
  */
 export async function getProductsByCategorySubcategory(
-  categoryId: string,
+  _categoryId: string,
   subcategoryId: string,
 ): Promise<Product[]> {
   try {
     const supabase = getPublicClient();
     if (!supabase) return [];
+    const categoryIds = collectCategoryIds(await getAllCategories(), subcategoryId);
     const { data, error } = await supabase
       .from("products")
-      .select("*")
-      .eq("category_id", categoryId)
-      .eq("subcategory_id", subcategoryId)
+      .select(PRODUCT_SELECT)
+      .in("category_id", categoryIds)
       .order("sort_order", { ascending: true });
     if (error || !data) {
       if (error) console.error("[getProductsByCategorySubcategory] error:", error);
@@ -263,7 +481,7 @@ export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(PRODUCT_SELECT)
       .eq("is_featured", true)
       .eq("in_stock", true)
       .order("sort_order", { ascending: true })
@@ -316,7 +534,7 @@ export async function getRelatedProducts(
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(PRODUCT_SELECT)
       .eq("category_id", categoryId)
       .neq("id", excludeId)
       .eq("in_stock", true)

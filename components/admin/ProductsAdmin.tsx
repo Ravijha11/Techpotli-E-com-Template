@@ -14,11 +14,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import StorageUploader from "@/components/admin/StorageUploader";
-import type { Category, Product, Subcategory } from "@/types";
+import type { Brand, Category, Product } from "@/types";
 
 type Props = {
   categories: Category[];
-  subcategories: Subcategory[];
+  brands: Brand[];
   initial: Product[];
 };
 
@@ -30,13 +30,15 @@ function slugify(value: string) {
     .replace(/(^-|-$)+/g, "");
 }
 
-export default function ProductsAdmin({ categories, initial }: Props) {
+export default function ProductsAdmin({ categories, brands: initialBrands, initial }: Props) {
   const [rows, setRows] = React.useState<Product[]>(initial);
+  const [brands, setBrands] = React.useState<Brand[]>(initialBrands);
   const [msg, setMsg] = React.useState<string | null>(null);
 
   // New product form
   const [name, setName] = React.useState("");
-  const [brandName, setBrandName] = React.useState("");
+  const [brandId, setBrandId] = React.useState<string>("");
+  const [brandQuery, setBrandQuery] = React.useState("");
   const [categoryId, setCategoryId] = React.useState<string | null>(categories[0]?.id ?? null);
   const [imageUrl, setImageUrl] = React.useState<string | null>(null);
   const [mrp, setMrp] = React.useState<string>("1999");
@@ -63,21 +65,60 @@ export default function ProductsAdmin({ categories, initial }: Props) {
     const supabase = createClient();
     const { data } = await supabase
       .from("products")
-      .select("*")
+      .select("*, brand:brands(*)")
       .order("created_at", { ascending: false })
       .limit(200);
     setRows(((data as unknown) as Product[]) ?? []);
+  }
+
+  async function refreshBrands() {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("brands")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
+    setBrands(((data as unknown) as Brand[]) ?? []);
+  }
+
+  async function createBrand(value: string): Promise<Brand> {
+    const cleanName = value.trim();
+    if (!cleanName) throw new Error("Brand name is required");
+    const supabase = createClient();
+    const payload = {
+      name: cleanName,
+      slug: slugify(cleanName),
+      is_active: true,
+      sort_order: brands.length + 1,
+    };
+    const { data, error } = await supabase
+      .from("brands")
+      .upsert(payload, { onConflict: "slug" })
+      .select("*")
+      .single();
+    if (error) throw error;
+    const nextBrand = data as unknown as Brand;
+    await refreshBrands();
+    setBrandId(nextBrand.id);
+    setBrandQuery(nextBrand.name);
+    return nextBrand;
   }
 
   async function add() {
     setMsg(null);
     try {
       const supabase = createClient();
+      const selectedBrand =
+        brands.find((brand) => brand.id === brandId) ??
+        (brandQuery.trim() ? await createBrand(brandQuery) : null);
       const payload = {
         name,
-        brand_name: brandName.trim() ? brandName.trim() : null,
+        brand_id: selectedBrand?.id ?? null,
+        brand_name: selectedBrand?.name ?? null,
         slug: slugify(name),
         category_id: categoryId,
+        subcategory_id: null,
         description: desc || null,
         image_url: imageUrl,
         image_gallery: [],
@@ -93,7 +134,8 @@ export default function ProductsAdmin({ categories, initial }: Props) {
       const { error } = await supabase.from("products").insert(payload);
       if (error) throw error;
       setName("");
-      setBrandName("");
+      setBrandId("");
+      setBrandQuery("");
       setDesc("");
       setImageUrl(null);
       setMsg("Product added");
@@ -121,29 +163,101 @@ export default function ProductsAdmin({ categories, initial }: Props) {
     await refresh();
   }
 
+  const flatCategories = React.useMemo(() => {
+    const byId = new Map<string, Category & { children: Category[]; depth: number }>();
+    categories.forEach((category) => {
+      byId.set(category.id, { ...category, children: [], depth: 0 });
+    });
+    const roots: Array<Category & { children: Category[]; depth: number }> = [];
+    byId.forEach((node) => {
+      const parent = node.parent_id ? byId.get(node.parent_id) : undefined;
+      if (parent) {
+        node.depth = parent.depth + 1;
+        parent.children.push(node);
+      } else {
+        roots.push(node);
+      }
+    });
+
+    const output: Array<Category & { depth: number }> = [];
+    const visit = (nodes: Array<Category & { children: Category[]; depth: number }>) => {
+      nodes
+        .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
+        .forEach((node) => {
+          output.push(node);
+          visit(node.children as Array<Category & { children: Category[]; depth: number }>);
+        });
+    };
+    visit(roots);
+    return output;
+  }, [categories]);
+
+  const filteredBrands = React.useMemo(() => {
+    const q = brandQuery.trim().toLowerCase();
+    if (!q) return brands;
+    return brands.filter((brand) => brand.name.toLowerCase().includes(q));
+  }, [brandQuery, brands]);
+
+  const canCreateBrand =
+    brandQuery.trim().length > 0 &&
+    !brands.some((brand) => brand.name.toLowerCase() === brandQuery.trim().toLowerCase());
+
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border bg-card p-4">
-        <div className="text-sm font-semibold">Add product</div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+    <div className="admin-enter space-y-5">
+      <div className="admin-panel p-5">
+        <div>
+          <div className="admin-section-title">Catalog Builder</div>
+          <div className="admin-heading mt-1">Add product</div>
+          <p className="admin-subtle mt-2">Create a storefront-ready item with image, pricing, stock, and featured controls.</p>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Banarasi Silk Saree - Red" />
+            <Input className="admin-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Banarasi Silk Saree - Red" />
           </div>
           <div className="space-y-2">
-            <Label>Brand name (optional)</Label>
-            <Input value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="e.g. Techpotli" />
+            <Label>Brand</Label>
+            <Input
+              className="admin-input"
+              value={brandQuery}
+              onChange={(e) => {
+                setBrandQuery(e.target.value);
+                setBrandId("");
+              }}
+              placeholder="Search or create brand"
+            />
+            <select
+              className="admin-input h-10 w-full px-3 text-sm"
+              value={brandId}
+              onChange={(e) => {
+                setBrandId(e.target.value);
+                setBrandQuery(brands.find((brand) => brand.id === e.target.value)?.name ?? "");
+              }}
+            >
+              <option value="">No brand selected</option>
+              {filteredBrands.map((brand) => (
+                <option key={brand.id} value={brand.id}>
+                  {brand.name}
+                </option>
+              ))}
+            </select>
+            {canCreateBrand && (
+              <Button type="button" variant="outline" size="sm" onClick={() => void createBrand(brandQuery)}>
+                + Create {brandQuery.trim()}
+              </Button>
+            )}
           </div>
           <div className="space-y-2">
             <Label>Category</Label>
             <select
-              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              className="admin-input h-10 w-full px-3 text-sm"
               value={categoryId ?? ""}
               onChange={(e) => setCategoryId(e.target.value || null)}
             >
               <option value="">(none)</option>
-              {categories.map((c) => (
+              {flatCategories.map((c) => (
                 <option key={c.id} value={c.id}>
+                  {"— ".repeat(c.depth)}
                   {c.name}
                 </option>
               ))}
@@ -156,31 +270,31 @@ export default function ProductsAdmin({ categories, initial }: Props) {
 
           <div className="space-y-2">
             <Label>MRP</Label>
-            <Input value={mrp} onChange={(e) => setMrp(e.target.value)} inputMode="decimal" />
+            <Input className="admin-input" value={mrp} onChange={(e) => setMrp(e.target.value)} inputMode="decimal" />
           </div>
           <div className="space-y-2">
             <Label>Sell price</Label>
-            <Input value={sell} onChange={(e) => setSell(e.target.value)} inputMode="decimal" />
+            <Input className="admin-input" value={sell} onChange={(e) => setSell(e.target.value)} inputMode="decimal" />
           </div>
 
           <div className="space-y-2 md:col-span-2">
             <Label>Description</Label>
-            <Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={4} />
+            <Textarea className="admin-input" value={desc} onChange={(e) => setDesc(e.target.value)} rows={4} />
           </div>
 
           <div className="flex flex-wrap items-center gap-4 md:col-span-2">
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
               <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
               In stock
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
               <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
               Featured
             </label>
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
           <Button type="button" onClick={add} disabled={!name.trim()}>
             Add
           </Button>
@@ -188,14 +302,22 @@ export default function ProductsAdmin({ categories, initial }: Props) {
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-card p-4">
-        <div className="text-sm font-semibold">Recent products</div>
+      <div className="admin-panel p-5">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="admin-section-title">Inventory Surface</div>
+            <div className="admin-heading mt-1">Recent products</div>
+          </div>
+          <div className="admin-subtle">{rows.length} products</div>
+        </div>
         <div className="mt-4 space-y-3">
           {rows.map((p) => (
-            <div key={p.id} className="flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div key={p.id} className="admin-list-row flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <div className="font-medium">{p.name}</div>
-                <div className="text-xs text-muted-foreground">/{p.slug}</div>
+                <div className="text-xs text-muted-foreground">
+                  {p.brand?.name ?? p.brand_name ?? "No brand"} • /{p.slug}
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={() => toggleStock(p.id, p.in_stock)}>

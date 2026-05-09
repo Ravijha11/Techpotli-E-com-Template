@@ -36,7 +36,7 @@ In Supabase **SQL Editor**, run:
 
 Then confirm:
 - Catalog loads on homepage
-- Admin panel can create categories/products/banners
+- Admin panel can create tree-wise categories, product brands, products, and banners
 - `/account` works (login required)
 
 ### 4) Auth redirect configuration (must do once per client)
@@ -65,8 +65,11 @@ Use Supabase tables:
 - `site_settings` (logo, site name, meta)
 - `brand_settings` (tagline, socials)
 - `banners`
-- `categories`
-- `products`
+- `categories` (root categories, subcategories, and deeper tree nodes using `parent_id`)
+- `brands` (product brands/manufacturers)
+- `products` (select brand + category tree node from admin)
+- `homepage_sections` and `homepage_section_products` (homepage product rows, offer ticker, middle banners, and display order)
+- `banners` (hero and homepage banner placements with click targets)
 
 ### 6) Make an admin user (for client/staff)
 Supabase dashboard → **Auth → Users → select user → app_metadata**
@@ -84,6 +87,10 @@ Then sign out/in (refresh token) and confirm `/admin` access.
 - **Checkout**: Razorpay order and verify work (test mode)
 - **Account**: profile save persists, orders visible for the same checkout email
 - **Admin**: can add/edit products and banners
+- **Admin category tree**: can add root category and child category
+- **Admin products**: can select existing brand or create a new brand during upload
+- **Admin homepage**: can order homepage sections, choose manual products, add ticker text, and place middle banners
+- **Admin banners**: can set banner click target to product, category, or custom URL
 
 ### 8) Deploy (Vercel recommended)
 1. Push to GitHub (see next step).

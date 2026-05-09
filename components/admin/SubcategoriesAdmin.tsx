@@ -104,14 +104,18 @@ export default function SubcategoriesAdmin({ categories, initial }: Props) {
   }, [categories]);
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border bg-card p-4">
-        <div className="text-sm font-semibold">Add subcategory</div>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+    <div className="admin-enter space-y-5">
+      <div className="admin-panel p-5">
+        <div>
+          <div className="admin-section-title">Nested Catalog</div>
+          <div className="admin-heading mt-1">Add subcategory</div>
+          <p className="admin-subtle mt-2">Organize products under parent categories with optional visual tiles.</p>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
             <Label>Parent category</Label>
             <select
-              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              className="admin-input h-10 w-full px-3 text-sm"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
             >
@@ -126,6 +130,7 @@ export default function SubcategoriesAdmin({ categories, initial }: Props) {
           <div className="space-y-2">
             <Label>Name</Label>
             <Input
+              className="admin-input"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Banarasi"
@@ -141,8 +146,8 @@ export default function SubcategoriesAdmin({ categories, initial }: Props) {
           </div>
           {imageUrl && (
             <div className="md:col-span-3">
-              <div className="flex items-center gap-3 rounded-xl border bg-background p-3">
-                <div className="relative h-14 w-14 overflow-hidden rounded-md bg-muted">
+              <div className="admin-list-row flex items-center gap-3">
+                <div className="relative h-14 w-14 overflow-hidden rounded-sm bg-muted">
                   <Image
                     src={imageUrl}
                     alt="Subcategory preview"
@@ -162,7 +167,7 @@ export default function SubcategoriesAdmin({ categories, initial }: Props) {
           )}
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
           <Button type="button" onClick={add} disabled={!name.trim()}>
             Add
           </Button>
@@ -170,16 +175,22 @@ export default function SubcategoriesAdmin({ categories, initial }: Props) {
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-card p-4">
-        <div className="text-sm font-semibold">Existing subcategories</div>
+      <div className="admin-panel p-5">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="admin-section-title">Subcollection Grid</div>
+            <div className="admin-heading mt-1">Existing subcategories</div>
+          </div>
+          <div className="admin-subtle">{rows.length} subcategories</div>
+        </div>
         <div className="mt-4 space-y-3">
           {rows.map((s) => (
             <div
               key={s.id}
-              className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between"
+              className="admin-list-row flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-muted">
+                <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-sm bg-muted">
                   {s.image_url ? (
                     <Image
                       src={s.image_url}

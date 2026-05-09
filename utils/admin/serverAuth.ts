@@ -23,7 +23,7 @@ export async function requireAdminClaims(): Promise<Claims> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
-  if (error || !data?.claims) redirect("/auth/login");
+  if (error || !data?.claims) redirect("/admin/login");
 
   const claims = data.claims as unknown as Claims;
   const role = claims.app_metadata?.role;

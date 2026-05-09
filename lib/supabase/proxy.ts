@@ -8,8 +8,9 @@ export async function updateSession(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
+  const isAdminLogin = pathname.startsWith("/admin/login");
   const isProtectedRoute =
-    pathname.startsWith("/account") || pathname.startsWith("/admin");
+    pathname.startsWith("/account") || (pathname.startsWith("/admin") && !isAdminLogin);
 
   // Only do Supabase session work for protected routes.
   // This avoids a slow auth roundtrip on every public page request.
@@ -73,7 +74,7 @@ export async function updateSession(request: NextRequest) {
   ) {
     // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/auth/login";
     return NextResponse.redirect(url);
   }
 

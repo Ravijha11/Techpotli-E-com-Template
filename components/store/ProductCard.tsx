@@ -61,9 +61,9 @@ export default function ProductCard({
       </div>
 
       <div className="space-y-2 p-3">
-        {product.brand_name && (
+        {(product.brand?.name || product.brand_name) && (
           <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            {product.brand_name}
+            {product.brand?.name ?? product.brand_name}
           </div>
         )}
         <div className="line-clamp-2 text-sm font-normal leading-snug text-foreground/90">

@@ -40,9 +40,16 @@ export type Banner = {
   subtitle: string | null;
   cta_text: string | null;
   click_url: string | null;
+  placement?: "hero" | "section" | "middle" | "campaign";
+  section_id?: string | null;
+  target_type?: "none" | "custom_url" | "product" | "category";
+  target_product_id?: string | null;
+  target_category_id?: string | null;
   sort_order: number;
   is_active: boolean;
   created_at: Date | null;
+  product?: Product | null;
+  category?: Category | null;
 };
 
 /**
@@ -52,6 +59,7 @@ export type Banner = {
  */
 export type Category = {
   id: string;
+  parent_id?: string | null;
   name: string;
   slug: string;
   image_url: string | null;
@@ -59,6 +67,12 @@ export type Category = {
   sort_order: number;
   is_active: boolean;
   created_at: Date | null;
+  updated_at?: Date | null;
+};
+
+export type CategoryTreeNode = Category & {
+  children: CategoryTreeNode[];
+  depth: number;
 };
 
 /**
@@ -77,6 +91,21 @@ export type Subcategory = {
 };
 
 /**
+ * Brand
+ * Purpose: Maps to `brands` (product brands/manufacturers).
+ */
+export type Brand = {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: Date | null;
+  updated_at: Date | null;
+};
+
+/**
  * Product
  * Purpose: Maps to `products` (catalog + pricing + SEO).
  * INTERN NOTE: `slug` must be lowercase letters/numbers/dashes only.
@@ -85,6 +114,7 @@ export type Product = {
   id: string;
   name: string;
   brand_name?: string | null;
+  brand_id?: string | null;
   slug: string;
   category_id: string | null;
   subcategory_id?: string | null;
@@ -103,6 +133,49 @@ export type Product = {
   updated_at: Date | null;
   // Joined field (when fetched with category):
   category?: Category;
+  brand?: Brand | null;
+};
+
+export type HomepageSectionType = "products" | "ticker" | "banner";
+export type HomepageProductSource =
+  | "manual"
+  | "featured"
+  | "new_arrivals"
+  | "category"
+  | "brand";
+export type HomepageBannerLayout = "wide" | "grid" | "split";
+
+export type HomepageSectionProduct = {
+  section_id: string;
+  product_id: string;
+  sort_order: number;
+  created_at: Date | null;
+  product?: Product;
+};
+
+export type HomepageSection = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  section_type: HomepageSectionType;
+  product_source: HomepageProductSource;
+  category_id: string | null;
+  brand_id: string | null;
+  max_items: number;
+  ticker_text: string | null;
+  ticker_speed: number;
+  banner_layout: HomepageBannerLayout;
+  background_color: string | null;
+  auto_banner_enabled: boolean;
+  auto_insert_after_count: number;
+  sort_order: number;
+  is_active: boolean;
+  created_at: Date | null;
+  updated_at: Date | null;
+  products?: Product[];
+  banners?: Banner[];
+  category?: Category | null;
+  brand?: Brand | null;
 };
 
 /**
@@ -144,17 +217,67 @@ export type OrderStatus =
 export type Order = {
   id: string;
   created_at: Date | null;
+  user_id?: string | null;
   customer_name: string | null;
   customer_phone: string | null;
   customer_email: string | null;
+  alternate_phone?: string | null;
   shipping_address: string | null;
+  address_line?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  landmark?: string | null;
   currency: string;
+  subtotal_amount?: number;
+  discount_amount?: number;
+  coupon_id?: string | null;
+  coupon_code?: string | null;
   total_amount: number;
   status: OrderStatus;
+  payment_method?: "cod" | "razorpay" | "phonepe";
+  payment_status?: "unpaid" | "pending" | "paid" | "failed" | "refunded";
   razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
   razorpay_signature: string | null;
   whatsapp_phone: string | null;
+};
+
+export type Coupon = {
+  id: string;
+  code: string;
+  description: string | null;
+  discount_type: "percent" | "flat";
+  discount_value: number;
+  min_order_amount: number;
+  max_discount_amount: number | null;
+  starts_at: Date | null;
+  expires_at: Date | null;
+  usage_limit: number | null;
+  per_customer_limit: number | null;
+  used_count: number;
+  applies_to: "all" | "category" | "product" | "brand";
+  category_id: string | null;
+  product_id: string | null;
+  brand_id: string | null;
+  is_active: boolean;
+  created_at: Date | null;
+  updated_at: Date | null;
+};
+
+export type PaymentAttempt = {
+  id: string;
+  order_id: string;
+  provider: "cod" | "razorpay" | "phonepe";
+  status: "pending" | "paid" | "failed" | "refunded";
+  amount: number;
+  currency: string;
+  provider_order_id: string | null;
+  provider_payment_id: string | null;
+  provider_signature: string | null;
+  raw_metadata: Record<string, unknown>;
+  created_at: Date | null;
+  updated_at: Date | null;
 };
 
 /**

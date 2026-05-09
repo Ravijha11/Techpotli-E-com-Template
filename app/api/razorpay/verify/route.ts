@@ -60,6 +60,7 @@ export async function POST(request: Request) {
       .from("orders")
       .update({
         status: "paid",
+        payment_status: "paid",
         razorpay_order_id: body.razorpay_order_id,
         razorpay_payment_id: body.razorpay_payment_id,
         razorpay_signature: body.razorpay_signature,
@@ -70,6 +71,16 @@ export async function POST(request: Request) {
       console.error("[verify] supabase update error:", error);
       return NextResponse.json({ ok: false, error: "Failed to update order" }, { status: 500 });
     }
+
+    await admin
+      .from("payment_attempts")
+      .update({
+        status: "paid",
+        provider_payment_id: body.razorpay_payment_id,
+        provider_signature: body.razorpay_signature,
+      })
+      .eq("order_id", body.orderId)
+      .eq("provider", "razorpay");
 
     return NextResponse.json({ ok: true });
   } catch (error) {

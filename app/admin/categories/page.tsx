@@ -8,6 +8,7 @@
 import AdminShell from "@/components/admin/AdminShell";
 import CategoriesAdmin from "@/components/admin/CategoriesAdmin";
 import { createClient } from "@/lib/supabase/server";
+import type { Category } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export default async function AdminCategories() {
 
   return (
     <AdminShell title="Categories">
-      <CategoriesAdmin initial={data ?? []} />
+      <CategoriesAdmin initial={(data as unknown as Category[]) ?? []} />
     </AdminShell>
   );
 }

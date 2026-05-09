@@ -2,15 +2,6 @@
 
 import Link from "next/link";
 import type { Category, Subcategory } from "@/types";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 type Props = { categories: Category[]; subcategories?: Subcategory[] };
 
@@ -31,62 +22,56 @@ export default function CategoriesMenu({ categories, subcategories }: Props) {
   });
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="text-white/90 hover:text-white"
-          aria-label="Open categories"
-        >
-          Categories
-        </button>
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent align="start" sideOffset={10} className="min-w-56">
-        {categories.map((c) => {
-          const subs = byCategory.get(c.id) ?? [];
-          const hasSubs = subs.length > 0;
-
-          if (hasSubs) {
-            return (
-              <DropdownMenuSub key={c.id}>
-                <DropdownMenuSubTrigger className="cursor-pointer">
-                  <span className="text-base leading-none">{c.icon_emoji ?? "🛍️"}</span>
-                  <span>{c.name}</span>
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="min-w-56">
-                  <DropdownMenuItem asChild>
-                    <Link href={`/category/${c.slug}`} className="flex items-center gap-2">
-                      <span className="text-base leading-none">{c.icon_emoji ?? "🛍️"}</span>
-                      <span>All {c.name}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  {subs.map((s) => (
-                    <DropdownMenuItem key={s.id} asChild>
-                      <Link
-                        href={`/category/${c.slug}?sub=${s.slug}`}
-                        className="flex items-center gap-2"
-                      >
-                        <span>{s.name}</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            );
-          }
-
-          return (
-            <DropdownMenuItem key={c.id} asChild>
-              <Link href={`/category/${c.slug}`} className="flex items-center gap-2">
-                <span className="text-base leading-none">{c.icon_emoji ?? "🛍️"}</span>
-                <span>{c.name}</span>
+    <div className="group relative">
+      <button type="button" className="text-white/90 hover:text-white" aria-label="Open categories">
+        Categories
+      </button>
+      <div className="invisible absolute left-0 top-full z-50 hidden w-[760px] translate-y-3 border bg-white text-slate-900 opacity-0 shadow-[0_24px_70px_rgba(15,23,42,0.18)] transition-all group-hover:visible group-hover:translate-y-2 group-hover:opacity-100 lg:block">
+        <div className="grid min-h-[320px] grid-cols-[240px_minmax(0,1fr)]">
+          <div className="border-r bg-slate-50 p-3">
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/category/${category.slug}`}
+                className="flex items-center gap-3 border-b border-slate-100 px-3 py-3 text-sm font-medium hover:bg-white hover:text-blue-700"
+              >
+                <span>{category.icon_emoji ?? "•"}</span>
+                <span>{category.name}</span>
               </Link>
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-5 p-5">
+            {categories.map((category) => {
+              const subs = byCategory.get(category.id) ?? [];
+              return (
+                <div key={category.id} className="space-y-2">
+                  <Link href={`/category/${category.slug}`} className="text-sm font-semibold text-slate-950 hover:text-blue-700">
+                    {category.name}
+                  </Link>
+                  <div className="grid gap-1">
+                    {subs.slice(0, 8).map((sub) => (
+                      <Link key={sub.id} href={`/category/${category.slug}?sub=${sub.slug}`} className="text-sm text-slate-500 hover:text-blue-700">
+                        {sub.name}
+                      </Link>
+                    ))}
+                    {subs.length === 0 && <span className="text-xs text-slate-400">All products</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="absolute left-0 top-full z-50 hidden w-72 translate-y-2 border bg-white p-3 text-slate-900 shadow-xl group-focus-within:block max-lg:block lg:hidden">
+        <div className="grid gap-2">
+          {categories.map((category) => (
+            <Link key={category.id} href={`/category/${category.slug}`} className="rounded-sm border px-3 py-2 text-sm">
+              {category.name}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

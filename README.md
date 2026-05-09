@@ -18,12 +18,20 @@ Then open `http://localhost:3000`.
 
 ## Supabase setup (required)
 
-1. Create a Supabase project.
-2. In Supabase SQL Editor, run (in order):
-   - `supabase/setup.sql`
-   - `supabase/admin_policies.sql`
-   - `supabase/customer_order_policies.sql`
+Use this section **every time you clone this repo for a new client / new website** (fresh Supabase project).
+
+1. Create a new Supabase project.
+2. In Supabase **SQL Editor**, run these files **in order**:
+   - `supabase/setup.sql` (schema + seed + baseline RLS)
+   - `supabase/admin_policies.sql` (admin-only writes + storage policies)
+   - `supabase/customer_order_policies.sql` (customers can read only their own orders)
 3. Configure Auth redirect URLs (see `docs/SUPABASE_HANDOVER.md`).
+
+Notes:
+- Fresh installs already include product brands, tree-wise categories, products, banners, orders, and admin-ready policies.
+- Product brands and all category levels are managed from the admin panel. Use **Categories** for category/subcategory/deeper tree nodes, and **Products** for brand select/create during upload.
+- Homepage layout is managed from **Admin → Homepage**. Use it for product sections, offer ticker lines, middle banners, and section ordering after the hero.
+- Admin access is granted by setting the user’s `app_metadata.role = "admin"` (see `docs/SUPABASE_HANDOVER.md`).
 
 ## Deploy (recommended: Vercel)
 - Import the repo into Vercel.

@@ -10,6 +10,7 @@ import CategoryStrip from "@/components/store/CategoryStrip";
 import CategoryRow from "@/components/store/CategoryRow";
 import Footer from "@/components/store/Footer";
 import Header from "@/components/store/Header";
+import HomepageSectionRenderer from "@/components/store/HomepageSectionRenderer";
 import ProductCard from "@/components/store/ProductCard";
 import WhatsAppButton from "@/components/store/WhatsAppButton";
 import type { Product } from "@/types";
@@ -19,6 +20,7 @@ import {
   getBrandSettings,
   getCategories,
   getFeaturedProducts,
+  getHomepageSections,
   getProducts,
   getSubcategories,
   getSiteSettings,
@@ -41,13 +43,14 @@ export default async function Home({
   const q = (Array.isArray(qRaw) ? qRaw[0] : qRaw)?.trim() ?? "";
   const qLower = q.toLowerCase();
 
-  const [banners, categories, subcategories, allProducts, featuredProducts, settings, brand] =
+  const [banners, categories, subcategories, allProducts, featuredProducts, homepageSections, settings, brand] =
     await Promise.all([
       getBanners(),
       getCategories(),
       getSubcategories(),
       getProducts(),
       getFeaturedProducts(),
+      getHomepageSections(),
       getSiteSettings(),
       getBrandSettings(),
     ]);
@@ -100,50 +103,63 @@ export default async function Home({
               Showing results for{" "}
               <span className="font-semibold text-foreground">{q}</span>
             </div>
-          </section>
-        )}
-
-        {filteredFeatured.length > 0 && (
-          <section className="container-pad section-pad space-y-4">
-            <div>
-              <h2 className="text-[var(--text-subheading)] font-semibold tracking-tight">
-                Featured
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Trending picks from the collection
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {filteredFeatured.map((p, i) => (
-                <ProductCard key={p.id} product={p} priority={i < 4} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <div className="flex flex-col gap-10">
-          {categories.map((cat) => (
-            <div key={cat.id} className="container-pad">
-              <CategoryRow
-                category={cat}
-                products={productsByCategory.get(cat.id) ?? []}
-              />
-            </div>
-          ))}
-        </div>
-
-        {categories.length === 0 && filteredAllProducts.length > 0 && (
-          <section className="container-pad section-pad">
-            <h2 className="text-[var(--text-subheading)] font-semibold tracking-tight">
-              Products
-            </h2>
-            <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {filteredAllProducts.map((p, i) => (
                 <ProductCard key={p.id} product={p} priority={i < 4} />
               ))}
             </div>
           </section>
+        )}
+
+        {!qLower && homepageSections.length > 0 && (
+          <HomepageSectionRenderer sections={homepageSections} />
+        )}
+
+        {!qLower && homepageSections.length === 0 && (
+          <>
+            {filteredFeatured.length > 0 && (
+              <section className="container-pad section-pad space-y-4">
+                <div>
+                  <h2 className="text-[var(--text-subheading)] font-semibold tracking-tight">
+                    Featured
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Trending picks from the collection
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {filteredFeatured.map((p, i) => (
+                    <ProductCard key={p.id} product={p} priority={i < 4} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <div className="flex flex-col gap-10">
+              {categories.map((cat) => (
+                <div key={cat.id} className="container-pad">
+                  <CategoryRow
+                    category={cat}
+                    products={productsByCategory.get(cat.id) ?? []}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {categories.length === 0 && filteredAllProducts.length > 0 && (
+              <section className="container-pad section-pad">
+                <h2 className="text-[var(--text-subheading)] font-semibold tracking-tight">
+                  Products
+                </h2>
+                <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+                  {filteredAllProducts.map((p, i) => (
+                    <ProductCard key={p.id} product={p} priority={i < 4} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </main>
       <Footer settings={safeSettings} brand={brand} />

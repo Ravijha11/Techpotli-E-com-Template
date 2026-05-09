@@ -107,21 +107,28 @@ export default function SiteSettingsForm({ initial, brandInitial }: Props) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
+    <div className="admin-enter space-y-5">
+      <div className="admin-panel p-5">
+        <div>
+          <div className="admin-section-title">Brand Control</div>
+          <div className="admin-heading mt-1">Site settings</div>
+          <p className="admin-subtle mt-2">Update identity, SEO, contact details, and storefront sharing assets.</p>
+        </div>
+
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label>Site name</Label>
-          <Input value={siteName} onChange={(e) => setSiteName(e.target.value)} />
+          <Input className="admin-input" value={siteName} onChange={(e) => setSiteName(e.target.value)} />
         </div>
 
         <div className="space-y-2">
           <Label>WhatsApp (91XXXXXXXXXX)</Label>
-          <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+          <Input className="admin-input" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
         </div>
 
         <div className="space-y-2 md:col-span-2">
           <Label>Footer copyright (optional)</Label>
-          <div className="flex items-center overflow-hidden rounded-sm border bg-background shadow-sm">
+          <div className="flex items-center overflow-hidden rounded-sm border bg-white shadow-sm">
             <div className="flex h-10 items-center border-r bg-muted px-3 text-sm text-muted-foreground">
               ©
             </div>
@@ -142,46 +149,52 @@ export default function SiteSettingsForm({ initial, brandInitial }: Props) {
 
         <div className="space-y-2 md:col-span-2">
           <Label>Meta title</Label>
-          <Input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} />
+          <Input className="admin-input" value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} />
         </div>
 
         <div className="space-y-2 md:col-span-2">
           <Label>Meta description</Label>
-          <Input value={metaDesc} onChange={(e) => setMetaDesc(e.target.value)} />
+          <Input className="admin-input" value={metaDesc} onChange={(e) => setMetaDesc(e.target.value)} />
         </div>
 
         <div className="space-y-2">
           <Label>GA ID (optional)</Label>
-          <Input value={gaId} onChange={(e) => setGaId(e.target.value)} placeholder="G-XXXXXXX" />
+          <Input className="admin-input" value={gaId} onChange={(e) => setGaId(e.target.value)} placeholder="G-XXXXXXX" />
         </div>
       </div>
 
-      <StorageUploader label="Logo upload" folder="logos" value={logoUrl} onChange={setLogoUrl} />
-      <StorageUploader label="OpenGraph image upload" folder="og" value={ogImage} onChange={setOgImage} />
+        <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 md:grid-cols-2">
+          <StorageUploader label="Logo upload" folder="logos" value={logoUrl} onChange={setLogoUrl} />
+          <StorageUploader label="OpenGraph image upload" folder="og" value={ogImage} onChange={setOgImage} />
+        </div>
+      </div>
 
-      <div className="rounded-2xl border bg-card p-4">
-        <div className="text-sm font-semibold">Footer social links</div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="admin-panel p-5">
+        <div>
+          <div className="admin-section-title">Social Presence</div>
+          <div className="admin-heading mt-1">Footer social links</div>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div className="space-y-2 md:col-span-2">
             <Label>Tagline (optional)</Label>
-            <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Your daily dose of ethnic style" />
+            <Input className="admin-input" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Your daily dose of ethnic style" />
           </div>
           <div className="space-y-2">
             <Label>Instagram URL</Label>
-            <Input value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="https://instagram.com/..." />
+            <Input className="admin-input" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="https://instagram.com/..." />
           </div>
           <div className="space-y-2">
             <Label>YouTube URL</Label>
-            <Input value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtube.com/..." />
+            <Input className="admin-input" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtube.com/..." />
           </div>
           <div className="space-y-2">
             <Label>Facebook URL</Label>
-            <Input value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="https://facebook.com/..." />
+            <Input className="admin-input" value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="https://facebook.com/..." />
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="admin-panel-flat flex flex-wrap items-center gap-3 p-4">
         <Button type="button" onClick={save} disabled={saving}>
           {saving ? "Saving..." : "Save settings"}
         </Button>

@@ -94,6 +94,7 @@ export default async function CategoryPage({
     activeSub !== undefined
       ? await getProductsByCategorySubcategory(category.id, activeSub.id)
       : await getProductsByCategoryAll(category.id);
+  const childSubcategories = subcategories.filter((sub) => sub.category_id === category.id && sub.is_active);
 
   const safeSettings =
     settings ?? {
@@ -140,10 +141,38 @@ export default async function CategoryPage({
           )}
         </div>
 
-        <CategoryProductsGrid
-          products={products}
-          subcategoryFilterName={activeSub?.name ?? null}
-        />
+        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-2xl border bg-card p-4">
+              <div className="text-sm font-semibold">Subcategories</div>
+              <div className="mt-3 flex gap-2 overflow-x-auto lg:grid lg:overflow-visible">
+                <Link
+                  href={`/category/${category.slug}`}
+                  className={`min-w-max rounded-sm border px-3 py-2 text-sm ${!activeSub ? "border-blue-200 bg-blue-600 text-white" : "bg-background text-muted-foreground hover:text-foreground"}`}
+                >
+                  All {category.name}
+                </Link>
+                {childSubcategories.map((sub) => (
+                  <Link
+                    key={sub.id}
+                    href={`/category/${category.slug}?sub=${sub.slug}`}
+                    className={`min-w-max rounded-sm border px-3 py-2 text-sm ${activeSub?.id === sub.id ? "border-blue-200 bg-blue-600 text-white" : "bg-background text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
+                {childSubcategories.length === 0 && (
+                  <div className="text-sm text-muted-foreground">No subcategories yet.</div>
+                )}
+              </div>
+            </div>
+          </aside>
+
+          <CategoryProductsGrid
+            products={products}
+            subcategoryFilterName={activeSub?.name ?? null}
+          />
+        </div>
       </main>
       <Footer settings={safeSettings} />
     </>

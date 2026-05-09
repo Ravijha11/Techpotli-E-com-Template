@@ -57,11 +57,12 @@ export default function StorageUploader({ label, folder, value, onChange }: Prop
 
   return (
     <div className="space-y-2">
-      <div className="text-sm font-medium">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Input
           type="file"
           accept="image/*"
+          className="admin-input"
           disabled={uploading}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -79,7 +80,7 @@ export default function StorageUploader({ label, folder, value, onChange }: Prop
       </div>
 
       {value && (
-        <div className="break-all text-xs text-muted-foreground">
+        <div className="border border-blue-100 bg-blue-50/70 p-2 text-xs text-blue-700 break-all">
           {value}
         </div>
       )}
