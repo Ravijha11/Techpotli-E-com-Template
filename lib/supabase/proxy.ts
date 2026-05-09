@@ -11,10 +11,16 @@ export async function updateSession(request: NextRequest) {
   const isAdminLogin = pathname.startsWith("/admin/login");
   const isProtectedRoute =
     pathname.startsWith("/account") || (pathname.startsWith("/admin") && !isAdminLogin);
+  const hasOAuthCode = request.nextUrl.searchParams.has("code");
 
-  // Only do Supabase session work for protected routes.
-  // This avoids a slow auth roundtrip on every public page request.
-  if (!isProtectedRoute) {
+  // PKCE / OAuth returns (often `/?code=...`) land on paths that aren't
+  // account/admin; we still must refresh cookies there. Same for `/auth/*`.
+  const needsSupabaseRefresh =
+    isProtectedRoute ||
+    pathname.startsWith("/auth") ||
+    hasOAuthCode;
+
+  if (!needsSupabaseRefresh) {
     return supabaseResponse;
   }
 

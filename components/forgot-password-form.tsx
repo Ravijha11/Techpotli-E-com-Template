@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { getBrowserAuthRedirectOrigin } from "@/lib/site-url";
 import { useState } from "react";
 
 export function ForgotPasswordForm({
@@ -33,7 +34,7 @@ export function ForgotPasswordForm({
     try {
       // The url which will be included in the email. This URL needs to be configured in your redirect URLs in the Supabase dashboard at https://supabase.com/dashboard/project/_/auth/url-configuration
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/update-password`,
+        redirectTo: `${getBrowserAuthRedirectOrigin()}/auth/update-password`,
       });
       if (error) throw error;
       setSuccess(true);
