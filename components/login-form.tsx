@@ -51,6 +51,20 @@ export function LoginForm({
     setError(null);
 
     try {
+      if (mode === "admin") {
+        const response = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = (await response.json()) as { error?: string };
+        if (!response.ok) throw new Error(data.error ?? "Admin login failed");
+
+        // Use a full navigation so the guarded admin layout reads fresh cookies.
+        window.location.assign(redirectTo);
+        return;
+      }
+
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
